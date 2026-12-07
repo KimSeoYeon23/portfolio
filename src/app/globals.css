@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --wb-canvas: #fafafa;
+  --wb-panel: #ffffff;
+  --wb-elevated: #f1f1ef;
+  --wb-hairline: #e2e2de;
+  --wb-ink: #111111;
+  --wb-muted: #5a5a57;
+  --wb-accent: #c81e1e;
+  --wb-accent-ink: #ffffff;
+  --wb-pass: #15803d;
+  --wb-pass-ink: #ffffff;
+  --wb-warn: #b45309;
+  --wb-fail: #c81e1e;
+
+  --background: var(--wb-canvas);
+  --foreground: var(--wb-ink);
+  --card: var(--wb-panel);
+  --card-foreground: var(--wb-ink);
+  --border: var(--wb-hairline);
+  --primary: var(--wb-accent);
+  --primary-foreground: var(--wb-accent-ink);
+}
+
+.dark {
+  --wb-canvas: #121212;
+  --wb-panel: #1a1a1a;
+  --wb-elevated: #0c0c0c;
+  --wb-hairline: rgba(244, 244, 242, 0.12);
+  --wb-ink: #f4f4f2;
+  --wb-muted: #949490;
+  --wb-accent: #f06449;
+  --wb-accent-ink: #121212;
+  --wb-pass: #6ec498;
+  --wb-pass-ink: #0c1f16;
+  --wb-warn: #e8b960;
+  --wb-fail: #f06449;
+
+  --background: var(--wb-canvas);
+  --foreground: var(--wb-ink);
+  --card: var(--wb-panel);
+  --card-foreground: var(--wb-ink);
+  --border: var(--wb-hairline);
+  --primary: var(--wb-accent);
+  --primary-foreground: var(--wb-accent-ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--wb-canvas);
+  color: var(--wb-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-surface {
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
+}
+
+.dark .wb-surface {
+  box-shadow: none;
+}
+
+:is(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--wb-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }
