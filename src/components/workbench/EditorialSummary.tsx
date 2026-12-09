@@ -70,29 +70,31 @@ export function EditorialSummaryBlock({
   title,
   items,
   className = "",
+  headingAs: Heading = "h4",
 }: {
   tone: SummaryTone;
   title?: string;
   items: string[];
   className?: string;
+  headingAs?: "h3" | "h4";
 }) {
   const styles = SUMMARY_TONE_STYLES[tone];
 
   return (
     <section className={className}>
       <div className="flex items-baseline gap-2">
-        <span className={`font-mono text-[11px] font-semibold ${styles.indexClass}`}>
+        <span className={`font-mono text-xs font-semibold ${styles.indexClass}`}>
           {styles.index}
         </span>
-        <h4 className="text-[13px] font-bold tracking-tight text-[var(--wb-ink)]">
+        <Heading className="text-sm font-bold tracking-tight text-[var(--wb-ink)]">
           {title ?? styles.label}
-        </h4>
+        </Heading>
       </div>
-      <ul className={`mt-2.5 space-y-2 text-[13px] leading-[1.68] ${styles.bodyClass}`}>
+      <ul className={`mt-2.5 space-y-2 text-sm leading-[1.68] ${styles.bodyClass}`}>
         {items.map((item, idx) => (
           <li key={`${idx}-${item}`} className="flex items-start gap-2.5">
             <span
-              className={`mt-[9px] size-1 shrink-0 rounded-full ${styles.bulletClass}`}
+              className={`mt-2.5 size-1 shrink-0 rounded-full ${styles.bulletClass}`}
               aria-hidden="true"
             />
             <span className="min-w-0 flex-1">

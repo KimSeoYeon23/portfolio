@@ -9,7 +9,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   CaseStudyPanel,
   ProjectStageHeader,
-  type ProjectStageView,
 } from "@/components/workbench/CaseStudyPanel";
 import { CASE_STUDIES } from "@/lib/mock-data";
 import {
@@ -45,7 +44,6 @@ export function A11yReviewDemo() {
   );
   const setPipelineState = useReviewStore((state) => state.setPipelineState);
 
-  const [stageView, setStageView] = useState<ProjectStageView>("demo");
   const [verdict, setVerdict] = useState<DecisionVerdict>("request_changes");
   const [note, setNote] = useState<string>(
     "인접 배지와 겹치는 여백 8px 확보 후 24×24px 이상 노출 영역 보장 필요"
@@ -125,23 +123,14 @@ export function A11yReviewDemo() {
   }
 
   return (
-    <div id="demo-a11y" className="space-y-5">
-      <ProjectStageHeader
-        title="Axium · AI 웹 접근성 검수 및 최종 검토"
-        impact={
-          <>
-            <span className="font-mono">5</span>단계 파이프라인 추적 · 요소 순서별 검수 ·{" "}
-            <span className="font-mono">SHA-256</span> 판정 잠금 · 이력 반영 AI 재검수
-          </>
-        }
-        view={stageView}
-        onChangeView={setStageView}
-      />
+    <div id="demo-a11y" className="flex flex-col gap-5 scroll-mt-24">
+      <ProjectStageHeader title="Axium · AI 웹 접근성 검수 및 최종 검토" />
+      <CaseStudyPanel item={CASE_STUDIES.a11y} />
 
-      {stageView === "case" ? (
-        <CaseStudyPanel item={CASE_STUDIES.a11y} />
-      ) : (
-        <div className="space-y-5">
+      <section className="space-y-5 pt-4">
+        <h3 className="text-sm font-bold tracking-tight text-[var(--wb-ink)]">
+          직접 해보기
+        </h3>
           {/* 1-line Pipeline Strip */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-y border-[var(--wb-hairline)] py-3 text-xs">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -156,7 +145,7 @@ export function A11yReviewDemo() {
                   <React.Fragment key={step.id}>
                     <span className={textCls}>
                       {idx + 1}. {step.label}{" "}
-                      <span className="font-mono text-[11px] text-[var(--wb-muted)]">
+                      <span className="font-mono text-xs text-[var(--wb-muted)]">
                         {step.status === "done"
                           ? `${step.durationMs}ms`
                           : step.status === "running"
@@ -194,6 +183,7 @@ export function A11yReviewDemo() {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
+                  aria-pressed={viewMode === "element"}
                   onClick={() => setViewMode("element")}
                   className={
                     viewMode === "element"
@@ -205,6 +195,7 @@ export function A11yReviewDemo() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={viewMode === "rule"}
                   onClick={() => setViewMode("rule")}
                   className={
                     viewMode === "rule"
@@ -246,7 +237,7 @@ export function A11yReviewDemo() {
                       }
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="font-mono text-[11px] text-[var(--wb-muted)]">
+                        <span className="font-mono text-xs text-[var(--wb-muted)]">
                           {item.tagLabel}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -362,7 +353,7 @@ export function A11yReviewDemo() {
                           판정 저장됨 ({VERDICT_LABELS[selectedItem.decision.verdict]})
                         </span>
                       </div>
-                      <div className="mt-1 break-all font-mono text-[11px] text-[var(--wb-muted)]">
+                      <div className="mt-1 break-all font-mono text-xs text-[var(--wb-muted)]">
                         무결성 해시(SHA-256): {selectedItem.decision.sha256}
                       </div>
                     </div>
@@ -375,8 +366,7 @@ export function A11yReviewDemo() {
               </div>
             )}
           </div>
-        </div>
-      )}
+      </section>
     </div>
   );
 }

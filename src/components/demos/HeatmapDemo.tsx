@@ -10,7 +10,6 @@ import { Switch } from "@/components/ui/switch";
 import {
   CaseStudyPanel,
   ProjectStageHeader,
-  type ProjectStageView,
 } from "@/components/workbench/CaseStudyPanel";
 import {
   DRAG_THRESHOLD_PX,
@@ -144,6 +143,8 @@ const GROUPABLE_TARGETS: GroupableTarget[] = [
   },
 ];
 
+// 캔버스 색은 globals.css 토큰 값(elevated/panel/hairline/ink/muted/fail/warn)과 맞춘다.
+// ponytail: CSS 변수를 읽지 않는 이유 — 첫 그리기가 html.dark 토글보다 먼저 실행된다. 토큰 변경 시 여기도 같이 수정.
 function drawOverlayBase(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -152,20 +153,20 @@ function drawOverlayBase(
   clickedTarget: { id: string; at: number } | null = null,
   nowMs: number = Date.now()
 ) {
-  ctx.fillStyle = isDark ? "#0c0c0c" : "#f1f1ef";
+  ctx.fillStyle = isDark ? "#0a0c10" : "#f3f5fa";
   ctx.fillRect(0, 0, width, height);
 
-  ctx.strokeStyle = isDark ? "rgba(244, 244, 242, 0.14)" : "#d4d4cf";
+  ctx.strokeStyle = isDark ? "rgba(226, 230, 240, 0.12)" : "#e1e4ec";
   ctx.lineWidth = 1;
-  ctx.fillStyle = isDark ? "#1a1a1a" : "#ffffff";
+  ctx.fillStyle = isDark ? "#161922" : "#ffffff";
   ctx.fillRect(16, 16, width - 32, 38);
   ctx.strokeRect(16, 16, width - 32, 38);
 
-  ctx.fillStyle = isDark ? "#949490" : "#5a5a57";
+  ctx.fillStyle = isDark ? "#9aa1b2" : "#5b6170";
   ctx.font = "12px ui-monospace, SFMono-Regular, monospace";
   ctx.fillText("NovaShop · ClickOverlay Target Viewport (Mock)", 28, 39);
 
-  ctx.fillStyle = isDark ? "#f4f4f2" : "#111111";
+  ctx.fillStyle = isDark ? "#eef0f5" : "#15171c";
   ctx.font = "600 14px sans-serif";
   ctx.fillText(
     "NovaPad Air 13 — 사각형(move) · + 마커(click) · 3초 페이드",
@@ -183,7 +184,7 @@ function drawOverlayBase(
         ? "rgba(240, 100, 73, 0.16)"
         : "rgba(200, 30, 30, 0.1)"
       : isDark
-        ? "#1a1a1a"
+        ? "#161922"
         : "#ffffff";
     ctx.fillRect(target.left, target.top, target.width, target.height);
     ctx.strokeStyle = isClicked
@@ -191,12 +192,12 @@ function drawOverlayBase(
         ? "#f06449"
         : "#c81e1e"
       : isDark
-        ? "rgba(244, 244, 242, 0.2)"
-        : "#d4d4cf";
+        ? "rgba(226, 230, 240, 0.12)"
+        : "#e1e4ec";
     ctx.lineWidth = isClicked ? 1.5 : 1;
     ctx.strokeRect(target.left, target.top, target.width, target.height);
     ctx.lineWidth = 1;
-    ctx.fillStyle = isDark ? "#f4f4f2" : "#111111";
+    ctx.fillStyle = isDark ? "#eef0f5" : "#15171c";
     ctx.font = "12px sans-serif";
     ctx.fillText(
       target.label,
@@ -215,9 +216,9 @@ function drawOverlayShape(
   ctx.save();
   ctx.globalAlpha = shape.opacity;
   const squareColor = isDark ? "rgba(240, 100, 73, 1)" : "rgba(200, 30, 30, 1)";
-  const plusColor = isDark ? "#e8b960" : "#111111";
+  const plusColor = isDark ? "#e8b960" : "#15171c";
   const haloColor = isDark
-    ? "rgba(12, 12, 12, 0.85)"
+    ? "rgba(10, 12, 16, 0.85)"
     : "rgba(255, 255, 255, 0.9)";
 
   if (shape.kind === "square") {
@@ -280,7 +281,6 @@ export function HeatmapDemo() {
     (state) => state.updateHeatmapTelemetry
   );
 
-  const [stageView, setStageView] = useState<ProjectStageView>("demo");
   const [subMode, setSubMode] = useState<HeatmapSubMode>("overlay");
   const [mode, setMode] = useState<"before" | "after">("after");
   const [eventsPerSec, setEventsPerSec] = useState<number>(500);
@@ -531,13 +531,13 @@ export function HeatmapDemo() {
   }, []);
 
   useEffect(() => {
-    if (stageView === "demo" && subMode === "overlay") {
+    if (subMode === "overlay") {
       redrawOverlay();
     }
-  }, [redrawOverlay, stageView, subMode]);
+  }, [redrawOverlay, subMode]);
 
   useEffect(() => {
-    if (stageView !== "demo" || subMode !== "overlay") {
+    if (subMode !== "overlay") {
       stopAnimationLoop();
       return;
     }
@@ -545,10 +545,10 @@ export function HeatmapDemo() {
       ensureAnimationLoop();
     }
     return () => stopAnimationLoop();
-  }, [ensureAnimationLoop, stopAnimationLoop, stressRunning, stageView, subMode]);
+  }, [ensureAnimationLoop, stopAnimationLoop, stressRunning, subMode]);
 
   useEffect(() => {
-    if (!stressRunning || stageView !== "demo" || subMode !== "overlay") return;
+    if (!stressRunning || subMode !== "overlay") return;
 
     const tickMs = 50;
     const perTick = Math.max(1, Math.round((eventsPerSec * tickMs) / 1000));
@@ -612,7 +612,6 @@ export function HeatmapDemo() {
     eventsPerSec,
     mode,
     redrawOverlay,
-    stageView,
     stressRunning,
     subMode,
   ]);
@@ -783,28 +782,19 @@ export function HeatmapDemo() {
   }
 
   return (
-    <div id="demo-heatmap" className="space-y-5">
-      <ProjectStageHeader
-        title="뷰저블 히트맵 · 실시간 오버레이 & 드래그 버튼 그룹핑"
-        impact={
-          <>
-            ScriptDuration <span className="font-mono">-17.1%</span> · TaskDuration{" "}
-            <span className="font-mono">-15.1%</span> · 드래그 임계값{" "}
-            <span className="font-mono">8px</span> 스냅
-          </>
-        }
-        view={stageView}
-        onChangeView={setStageView}
-      />
+    <div id="demo-heatmap" className="flex flex-col gap-5 scroll-mt-24">
+      <ProjectStageHeader title="뷰저블 히트맵 · 실시간 오버레이 & 드래그 버튼 그룹핑" />
+      <CaseStudyPanel item={CASE_STUDIES.heatmap} />
 
-      {stageView === "case" ? (
-        <CaseStudyPanel item={CASE_STUDIES.heatmap} />
-      ) : (
-        <div className="space-y-5">
+      <section className="space-y-5 pt-4">
+        <h3 className="text-sm font-bold tracking-tight text-[var(--wb-ink)]">
+          직접 해보기
+        </h3>
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--wb-hairline)] pb-3">
             <div className="flex items-center gap-5 text-xs">
               <button
                 type="button"
+                aria-pressed={subMode === "overlay"}
                 onClick={() => setSubMode("overlay")}
                 className={
                   subMode === "overlay"
@@ -816,6 +806,7 @@ export function HeatmapDemo() {
               </button>
               <button
                 type="button"
+                aria-pressed={subMode === "grouping"}
                 onClick={() => setSubMode("grouping")}
                 className={
                   subMode === "grouping"
@@ -856,7 +847,7 @@ export function HeatmapDemo() {
                       size="sm"
                       variant={eventsPerSec === rate ? "default" : "outline"}
                       onClick={() => setEventsPerSec(rate)}
-                      className="h-7 px-2 font-mono text-[11px]"
+                      className="h-7 px-2 font-mono text-xs"
                     >
                       {rate}/s
                     </Button>
@@ -899,7 +890,7 @@ export function HeatmapDemo() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4 border-b border-[var(--wb-hairline)] pb-4 sm:grid-cols-4">
                 <div>
-                  <div className="text-[11px] text-[var(--wb-muted)]">FPS</div>
+                  <div className="text-xs text-[var(--wb-muted)]">FPS</div>
                   <div
                     className={
                       metrics.fps >= 50
@@ -911,7 +902,7 @@ export function HeatmapDemo() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[var(--wb-muted)]">
+                  <div className="text-xs text-[var(--wb-muted)]">
                     프레임 비용
                   </div>
                   <div
@@ -925,7 +916,7 @@ export function HeatmapDemo() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[var(--wb-muted)]">
+                  <div className="text-xs text-[var(--wb-muted)]">
                     활성 도형 (3초 수명)
                   </div>
                   <div className="font-mono text-lg font-bold text-[var(--wb-ink)]">
@@ -934,7 +925,7 @@ export function HeatmapDemo() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[var(--wb-muted)]">
+                  <div className="text-xs text-[var(--wb-muted)]">
                     rAF 루프 상태
                   </div>
                   <div className="mt-0.5 text-sm font-semibold text-[var(--wb-ink)]">
@@ -1005,7 +996,7 @@ export function HeatmapDemo() {
                 onPointerLeave={handleGroupingPointerUp}
                 className="relative mx-auto aspect-[560/330] w-full max-w-[760px] select-none overflow-hidden rounded border border-[var(--wb-hairline)] bg-[var(--wb-elevated)] cursor-crosshair touch-none"
               >
-                <div className="pointer-events-none absolute left-[2.8%] right-[2.8%] top-[4.8%] flex h-[11.5%] items-center border border-[var(--wb-hairline)] bg-[var(--wb-panel)] px-3 font-mono text-[11px] text-[var(--wb-muted)]">
+                <div className="pointer-events-none absolute left-[2.8%] right-[2.8%] top-[4.8%] flex h-[11.5%] items-center border border-[var(--wb-hairline)] bg-[var(--wb-panel)] px-3 font-mono text-xs text-[var(--wb-muted)]">
                   NovaShop · HeatmapGrouping Viewport (8px threshold · 5px snap padding)
                 </div>
 
@@ -1079,7 +1070,7 @@ export function HeatmapDemo() {
                     }}
                     className="pointer-events-none absolute z-20 border border-dashed border-[var(--wb-accent)] bg-[var(--wb-accent)]/5"
                   >
-                    <span className="absolute -top-5 left-0 bg-[var(--wb-panel)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--wb-accent)]">
+                    <span className="absolute -top-5 left-0 bg-[var(--wb-panel)] px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--wb-accent)]">
                       Group ({groupStats.count})
                     </span>
                   </div>
@@ -1100,7 +1091,7 @@ export function HeatmapDemo() {
 
               <div className="grid grid-cols-2 gap-4 border-t border-[var(--wb-hairline)] pt-4 sm:grid-cols-5">
                 <div>
-                  <div className="text-[11px] text-[var(--wb-muted)]">
+                  <div className="text-xs text-[var(--wb-muted)]">
                     그룹 클릭 수
                   </div>
                   <div className="font-mono text-base font-bold text-[var(--wb-ink)]">
@@ -1108,13 +1099,13 @@ export function HeatmapDemo() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[var(--wb-muted)]">클릭률</div>
+                  <div className="text-xs text-[var(--wb-muted)]">클릭률</div>
                   <div className="font-mono text-base font-bold text-[var(--wb-accent)]">
                     {groupStats.clickRate}%
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[var(--wb-muted)]">
+                  <div className="text-xs text-[var(--wb-muted)]">
                     PV당 클릭
                   </div>
                   <div className="font-mono text-base font-bold text-[var(--wb-ink)]">
@@ -1122,7 +1113,7 @@ export function HeatmapDemo() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[var(--wb-muted)]">
+                  <div className="text-xs text-[var(--wb-muted)]">
                     Hover→Click
                   </div>
                   <div className="font-mono text-base font-bold text-[var(--wb-ink)]">
@@ -1130,7 +1121,7 @@ export function HeatmapDemo() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[var(--wb-muted)]">
+                  <div className="text-xs text-[var(--wb-muted)]">
                     평균 전환시간
                   </div>
                   <div className="font-mono text-base font-bold text-[var(--wb-ink)]">
@@ -1140,8 +1131,7 @@ export function HeatmapDemo() {
               </div>
             </div>
           )}
-        </div>
-      )}
+      </section>
     </div>
   );
 }

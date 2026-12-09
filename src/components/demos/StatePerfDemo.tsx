@@ -10,7 +10,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   CaseStudyPanel,
   ProjectStageHeader,
-  type ProjectStageView,
 } from "@/components/workbench/CaseStudyPanel";
 import { computeDirtyPages, type DocumentPage } from "@/lib/dirty-tracker";
 import { buildEmailPreview, type EmailImageMode } from "@/lib/email-pipeline";
@@ -36,7 +35,6 @@ export function StatePerfDemo() {
     (state) => state.updateStatePerfTelemetry
   );
 
-  const [stageView, setStageView] = useState<ProjectStageView>("demo");
   const [subMode, setSubMode] = useState<NitlogSubMode>("email");
   const [vocStage, setVocStage] = useState<VocStage>("drafting");
   const [emailMode, setEmailMode] = useState<EmailImageMode>("s3_cid");
@@ -221,30 +219,19 @@ export function StatePerfDemo() {
     VOC_STAGES.find((stage) => stage.id === vocStage) ?? VOC_STAGES[1];
 
   return (
-    <div id="demo-state-perf" className="space-y-5">
-      <ProjectStageHeader
-        title="니트로그 · 이메일 CID 변환 & PDF 저장 상태 추적"
-        impact={
-          <>
-            초기 번들 <span className="font-mono">632→264</span>KB (
-            <span className="font-mono">-58.2%</span>) · 빌드{" "}
-            <span className="font-mono">86.5→28.6</span>초 (
-            <span className="font-mono">-67%</span>) · 초기화{" "}
-            <span className="font-mono">-61%</span>
-          </>
-        }
-        view={stageView}
-        onChangeView={setStageView}
-      />
+    <div id="demo-state-perf" className="flex flex-col gap-5 scroll-mt-24">
+      <ProjectStageHeader title="니트로그 · 이메일 CID 변환 & PDF 저장 상태 추적" />
+      <CaseStudyPanel item={CASE_STUDIES.statePerf} />
 
-      {stageView === "case" ? (
-        <CaseStudyPanel item={CASE_STUDIES.statePerf} />
-      ) : (
-        <div className="space-y-5">
+      <section className="space-y-5 pt-4">
+        <h3 className="text-sm font-bold tracking-tight text-[var(--wb-ink)]">
+          직접 해보기
+        </h3>
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--wb-hairline)] pb-3">
             <div className="flex items-center gap-5 text-xs">
               <button
                 type="button"
+                aria-pressed={subMode === "email"}
                 onClick={() => setSubMode("email")}
                 className={
                   subMode === "email"
@@ -256,6 +243,7 @@ export function StatePerfDemo() {
               </button>
               <button
                 type="button"
+                aria-pressed={subMode === "pdf"}
                 onClick={() => setSubMode("pdf")}
                 className={
                   subMode === "pdf"
@@ -340,14 +328,14 @@ export function StatePerfDemo() {
               </div>
 
               <div className="grid gap-5 md:grid-cols-[1.3fr_0.7fr]">
-                <pre className="min-w-0 overflow-x-auto rounded border border-[var(--wb-hairline)] bg-[var(--wb-elevated)] p-4 font-mono text-[11.5px] leading-relaxed text-[var(--wb-ink)]">
+                <pre className="min-w-0 overflow-x-auto rounded border border-[var(--wb-hairline)] bg-[var(--wb-elevated)] p-4 font-mono text-xs leading-relaxed text-[var(--wb-ink)]">
                   {emailPreview.htmlSnippet}
                 </pre>
 
                 <div className="flex flex-col justify-between gap-4 border-t border-[var(--wb-hairline)] pt-4 md:border-l md:border-t-0 md:pl-5 md:pt-0">
                   <div className="space-y-3">
                     <div>
-                      <div className="text-[11px] text-[var(--wb-muted)]">
+                      <div className="text-xs text-[var(--wb-muted)]">
                         현재 단계
                       </div>
                       <div className="mt-0.5 text-sm font-semibold text-[var(--wb-ink)]">
@@ -356,7 +344,7 @@ export function StatePerfDemo() {
                     </div>
 
                     <div>
-                      <div className="text-[11px] text-[var(--wb-muted)]">
+                      <div className="text-xs text-[var(--wb-muted)]">
                         본문 HTML 페이로드
                       </div>
                       <div
@@ -383,7 +371,7 @@ export function StatePerfDemo() {
               <div className="grid gap-4 border-t border-[var(--wb-hairline)] pt-4 sm:grid-cols-4">
                 {BUNDLE_METRICS.map((metric) => (
                   <div key={metric.label}>
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--wb-muted)]">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[var(--wb-muted)]">
                       <span>{metric.label}</span>
                       <span className="font-mono font-semibold text-[var(--wb-accent)]">
                         {metric.delta}
@@ -613,8 +601,7 @@ export function StatePerfDemo() {
               </div>
             </div>
           )}
-        </div>
-      )}
+      </section>
     </div>
   );
 }

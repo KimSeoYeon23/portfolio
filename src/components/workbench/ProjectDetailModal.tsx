@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EditorialSummaryBlock } from "@/components/workbench/EditorialSummary";
 import { ProjectScreenPreview } from "@/components/workbench/ProjectScreenPreview";
+import { goToStageDemo } from "@/components/workbench/ProjectStage";
 import {
   getScreenSourceMeta,
   type ArchiveProject,
@@ -26,6 +27,28 @@ function formatScreenIndex(index: number, total: number) {
   const current = String(index + 1).padStart(2, "0");
   const all = String(total).padStart(2, "0");
   return `${current} / ${all}`;
+}
+
+// ponytail: 모달 안의 a/button만 순환. 입력 필드가 생기면 셀렉터에 추가.
+function trapTabFocus(event: KeyboardEvent, container: HTMLElement | null) {
+  if (!container) return;
+  const focusables = Array.from(
+    container.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+  );
+  if (focusables.length === 0) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+  const isInside = active instanceof Node && container.contains(active);
+  if (event.shiftKey && (!isInside || active === first || active === container)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (!isInside || active === last)) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function SourceOriginIcon({ sourceKind }: { sourceKind?: ScreenSourceKind }) {
@@ -69,14 +92,27 @@ export function ProjectDetailModal({
   const solutionItems = splitSummaryItems(project.solution, "sentences");
   const resultItems = splitSummaryItems(project.result, "results");
 
+  // 마운트 시 1회: 열기 직전 포커스를 기억했다가 닫힐 때 되돌린다.
+  useEffect(() => {
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    dialogRef.current?.focus();
+    return () => opener?.focus({ preventScroll: true });
+  }, []);
+
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    dialogRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+      if (event.key === "Tab") {
+        trapTabFocus(event, dialogRef.current);
         return;
       }
       if (screenCount <= 1) return;
@@ -108,13 +144,7 @@ export function ProjectDetailModal({
     const anchor = project.liveDemoAnchor;
     if (!anchor) return;
     onClose();
-    window.location.hash = anchor;
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-    window.requestAnimationFrame(() => {
-      document
-        .querySelector(anchor)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    goToStageDemo(anchor);
   }
 
   return (
@@ -133,7 +163,7 @@ export function ProjectDetailModal({
         aria-labelledby="project-modal-title"
         tabIndex={-1}
         style={{ outline: "none" }}
-        className="flex max-h-[90vh] w-full max-w-[1140px] flex-col overflow-hidden rounded-lg border border-[var(--wb-hairline)] bg-[var(--wb-panel)] text-[var(--wb-ink)] shadow-2xl lg:max-h-[min(90vh,820px)]"
+        className="flex max-h-[90dvh] w-full max-w-[1140px] flex-col overflow-hidden rounded-lg border border-[var(--wb-hairline)] bg-[var(--wb-panel)] text-[var(--wb-ink)] shadow-2xl lg:max-h-[min(90dvh,820px)]"
       >
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--wb-hairline)] bg-[var(--wb-panel)] px-5 py-3.5 sm:px-6">
           <div className="min-w-0 space-y-1">
@@ -143,14 +173,14 @@ export function ProjectDetailModal({
             </div>
             <h3
               id="project-modal-title"
-              className="truncate text-base font-bold tracking-tight text-[var(--wb-ink)] sm:text-lg"
+              className="text-base font-bold tracking-tight text-[var(--wb-ink)] sm:text-lg"
             >
               {project.name}
             </h3>
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
-            <div className="hidden items-center gap-2 font-mono text-[11px] text-[var(--wb-muted)] lg:flex">
+            <div className="hidden items-center gap-2 font-mono text-xs text-[var(--wb-muted)] lg:flex">
               {screenCount > 1 && <span>← → 화면 전환 ·</span>}
               <span>ESC 닫기</span>
             </div>
@@ -231,8 +261,8 @@ export function ProjectDetailModal({
               <div
                 className={
                   sourceMeta.isSample
-                    ? "flex items-start gap-1.5 text-[11.5px] leading-snug text-[var(--wb-warn)]"
-                    : "flex items-start gap-1.5 text-[11.5px] leading-snug text-[var(--wb-muted)]"
+                    ? "flex items-start gap-1.5 text-xs leading-snug text-[var(--wb-warn)]"
+                    : "flex items-start gap-1.5 text-xs leading-snug text-[var(--wb-muted)]"
                 }
               >
                 <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
@@ -259,7 +289,7 @@ export function ProjectDetailModal({
                     >
                       <div className="relative border-b border-[var(--wb-hairline)] bg-[var(--wb-elevated)]">
                         {hasMixedSources && thumbMeta.shortTag && (
-                          <span className="absolute top-1.5 right-1.5 z-10 rounded-sm border border-white/15 bg-black/78 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-tight text-white">
+                          <span className="absolute top-1.5 right-1.5 z-10 rounded-sm border border-white/15 bg-black/78 px-1.5 py-0.5 font-mono text-xs font-semibold tracking-tight text-white">
                             {thumbMeta.shortTag}
                           </span>
                         )}
@@ -271,7 +301,7 @@ export function ProjectDetailModal({
                           sizes="(max-width: 640px) 45vw, 200px"
                         />
                       </div>
-                      <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[var(--wb-ink)]">
+                      <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--wb-ink)]">
                         <span className="shrink-0 font-mono text-[var(--wb-muted)]">
                           {String(index + 1).padStart(2, "0")}
                         </span>
@@ -286,7 +316,7 @@ export function ProjectDetailModal({
 
           <aside className="flex flex-col border-t border-[var(--wb-hairline)] bg-[var(--wb-panel)] lg:min-h-0 lg:border-t-0 lg:border-l">
             <div className="flex-1 space-y-4 p-5 sm:p-6 lg:overflow-y-auto">
-              <p className="text-[13.5px] leading-relaxed text-[var(--wb-ink)]/90">
+              <p className="text-sm leading-relaxed text-[var(--wb-ink)]/90">
                 {project.summary}
               </p>
 
@@ -296,14 +326,14 @@ export function ProjectDetailModal({
                     key={highlight}
                     className={idx === 0 ? "py-3 pr-4" : "py-3 pl-4"}
                   >
-                    <div className="flex items-center gap-1.5 text-[11px] text-[var(--wb-muted)]">
+                    <div className="flex items-center gap-1.5 text-xs text-[var(--wb-muted)]">
                       <span
                         className="size-1.5 shrink-0 rounded-full bg-[var(--wb-pass)]"
                         aria-hidden="true"
                       />
                       <span>핵심 성과 {String(idx + 1).padStart(2, "0")}</span>
                     </div>
-                    <div className="mt-1 font-mono text-[14px] font-bold tracking-tight text-[var(--wb-ink)] sm:text-[15px]">
+                    <div className="mt-1 font-mono text-sm font-bold tracking-tight text-[var(--wb-ink)] sm:text-base">
                       {highlight}
                     </div>
                   </div>
@@ -329,7 +359,7 @@ export function ProjectDetailModal({
               </div>
 
               <div className="space-y-2 border-t border-[var(--wb-hairline)] pt-4">
-                <div className="font-mono text-[11px] font-semibold text-[var(--wb-muted)]">
+                <div className="font-mono text-xs font-semibold text-[var(--wb-muted)]">
                   기술 스택
                 </div>
                 <div className="flex flex-wrap gap-1.5">

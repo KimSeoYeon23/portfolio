@@ -43,7 +43,7 @@ export type WorkbenchState = {
 export const useWorkbenchStore = create<WorkbenchState>()(
   persist(
     (set) => ({
-      theme: "dark",
+      theme: "light",
       activeDemo: "a11y",
       heatmap: {
         mode: "after",

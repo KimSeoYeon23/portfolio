@@ -19,7 +19,7 @@ export function WorkbenchHero() {
           className="space-y-3 border-t border-[var(--wb-hairline)] pt-5 text-xs leading-relaxed lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0"
         >
           <div>
-            <div className="text-[11px] text-[var(--wb-muted)]">경력</div>
+            <div className="text-xs text-[var(--wb-muted)]">경력</div>
             <div className="mt-0.5 font-medium text-[var(--wb-ink)]">
               4년차 · 포그리트 (<span className="font-mono">2023.12–</span>현재)
             </div>
@@ -29,14 +29,14 @@ export function WorkbenchHero() {
           </div>
 
           <div>
-            <div className="text-[11px] text-[var(--wb-muted)]">주력</div>
+            <div className="text-xs text-[var(--wb-muted)]">주력</div>
             <div className="mt-0.5 font-medium text-[var(--wb-ink)]">
               React 19, TypeScript, Vue.js, Next.js
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] text-[var(--wb-muted)]">학력</div>
+            <div className="text-xs text-[var(--wb-muted)]">학력</div>
             <div className="mt-0.5 font-medium text-[var(--wb-ink)]">
               세종사이버대학교 소프트웨어공학과 (
               <span className="font-mono">2026.08</span>)

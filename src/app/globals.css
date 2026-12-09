@@ -3,13 +3,13 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --wb-canvas: #fafafa;
+  --wb-canvas: #ffffff;
   --wb-panel: #ffffff;
-  --wb-elevated: #f1f1ef;
-  --wb-hairline: #e2e2de;
-  --wb-ink: #111111;
-  --wb-muted: #5a5a57;
-  --wb-accent: #c81e1e;
+  --wb-elevated: #f3f5fa;
+  --wb-hairline: #e1e4ec;
+  --wb-ink: #15171c;
+  --wb-muted: #5b6170;
+  --wb-accent: #2340e8;
   --wb-accent-ink: #ffffff;
   --wb-pass: #15803d;
   --wb-pass-ink: #ffffff;
@@ -26,14 +26,14 @@
 }
 
 .dark {
-  --wb-canvas: #121212;
-  --wb-panel: #1a1a1a;
-  --wb-elevated: #0c0c0c;
-  --wb-hairline: rgba(244, 244, 242, 0.12);
-  --wb-ink: #f4f4f2;
-  --wb-muted: #949490;
-  --wb-accent: #f06449;
-  --wb-accent-ink: #121212;
+  --wb-canvas: #0f1116;
+  --wb-panel: #161922;
+  --wb-elevated: #0a0c10;
+  --wb-hairline: rgba(226, 230, 240, 0.12);
+  --wb-ink: #eef0f5;
+  --wb-muted: #9aa1b2;
+  --wb-accent: #8c9cff;
+  --wb-accent-ink: #0f1116;
   --wb-pass: #6ec498;
   --wb-pass-ink: #0c1f16;
   --wb-warn: #e8b960;
@@ -56,8 +56,8 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-plex-kr), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
 }
 
 html {

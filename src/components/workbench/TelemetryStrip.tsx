@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { HERO_METRICS } from "@/lib/mock-data";
 import { useWorkbenchStore } from "@/stores/workbench-store";
 
 export function TelemetryStrip() {
@@ -23,7 +24,7 @@ export function TelemetryStrip() {
             href="https://github.com/KimSeoYeon23"
             target="_blank"
             rel="noreferrer"
-            className="text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)] hover:underline"
+            className="-my-2 py-2 text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)] hover:underline"
           >
             GitHub
           </a>
@@ -31,17 +32,21 @@ export function TelemetryStrip() {
             href="https://kimseoyeon23.github.io/"
             target="_blank"
             rel="noreferrer"
-            className="text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)] hover:underline"
+            className="-my-2 py-2 text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)] hover:underline"
           >
             Blog
           </a>
           <a
             href="mailto:tjdus3431@daum.net"
-            className="text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)] hover:underline"
+            className="-my-2 py-2 text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)] hover:underline"
           >
             Email
           </a>
-          <div className="flex items-center gap-2 border-l border-[var(--wb-hairline)] pl-4">
+          {/* 아이콘까지 눌러도 스위치가 토글되도록 label로 감싼다 */}
+          <label
+            htmlFor="theme-mode-switch"
+            className="flex cursor-pointer items-center gap-2 border-l border-[var(--wb-hairline)] pl-4"
+          >
             <Sun
               className={
                 theme === "light"
@@ -68,8 +73,22 @@ export function TelemetryStrip() {
               }
               aria-hidden="true"
             />
-          </div>
+          </label>
         </div>
+      </div>
+
+      {/* 대표 수치 줄. 한 줄에 다 들어가지 않는 좁은 화면에서는 숨긴다 */}
+      <div className="hidden border-t border-[var(--wb-hairline)] lg:block">
+        <dl className="mx-auto flex max-w-[1040px] flex-wrap gap-x-6 gap-y-1 px-5 py-2 text-xs sm:px-6">
+          {HERO_METRICS.map((metric) => (
+            <div key={metric.label} className="flex items-baseline gap-1.5">
+              <dt className="text-[var(--wb-muted)]">{metric.label}</dt>
+              <dd className="font-mono font-medium text-[var(--wb-ink)]">
+                {metric.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </header>
   );

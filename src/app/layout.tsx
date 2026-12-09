@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from "next/font/google";
 import { ThemeSync } from "@/components/workbench/ThemeSync";
 import "./globals.css";
 
-const jetbrainsMono = JetBrains_Mono({
+const plexSansKr = IBM_Plex_Sans_KR({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-plex-kr",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-mono",
 });
 
 const SITE_URL = "https://portfolio.yeonarchive.com";
@@ -44,15 +50,9 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
-      className={`dark h-full ${jetbrainsMono.variable}`}
+      className={`h-full ${plexSansKr.variable} ${plexMono.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
-        />
-      </head>
       <body className="min-h-full antialiased">
         <ThemeSync />
         {children}

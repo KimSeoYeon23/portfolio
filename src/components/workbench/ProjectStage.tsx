@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { Plus } from "lucide-react";
 import { A11yReviewDemo } from "@/components/demos/A11yReviewDemo";
 import { HeatmapDemo } from "@/components/demos/HeatmapDemo";
 import { useWorkbenchStore } from "@/stores/workbench-store";
@@ -26,6 +28,15 @@ function resolveHashTab(hash: string): StageDemoId | null {
   return null;
 }
 
+// 해시로 탭을 바꾸고 데모로 스크롤. behavior를 지정하지 않아 CSS scroll-behavior(감속 모드 포함)를 따른다.
+export function goToStageDemo(anchor: string) {
+  window.location.hash = anchor;
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  window.requestAnimationFrame(() => {
+    document.querySelector(anchor)?.scrollIntoView({ block: "start" });
+  });
+}
+
 export function ProjectStage() {
   const setActiveDemo = useWorkbenchStore((state) => state.setActiveDemo);
   const [activeTab, setActiveTab] = useState<StageDemoId>("heatmap");
@@ -49,87 +60,74 @@ export function ProjectStage() {
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, [setActiveDemo]);
 
-  const currentIdx = STAGE_TABS.findIndex((tab) => tab.id === activeTab);
-  const activeMeta = STAGE_TABS[currentIdx] ?? STAGE_TABS[0];
+  const activeMeta =
+    STAGE_TABS.find((tab) => tab.id === activeTab) ?? STAGE_TABS[0];
 
   return (
-    <section aria-label="프로젝트 무대" className="flex flex-col">
-      <div className="border-b border-[var(--wb-hairline)] bg-[var(--wb-panel)]">
-        <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
-          <nav
-            role="tablist"
-            aria-label="프로젝트 선택"
-            className="flex flex-wrap items-center gap-5 sm:gap-6"
-          >
-            {STAGE_TABS.map((tab) => {
-              const isActive = tab.id === activeTab;
-              return (
-                <button
+    <section aria-label="프로젝트 무대">
+      <TabsPrimitive.Root
+        value={activeTab}
+        onValueChange={(next) => selectTab(next as StageDemoId)}
+        className="flex flex-col"
+      >
+        <div className="border-b border-[var(--wb-hairline)] bg-[var(--wb-panel)]">
+          <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+            <TabsPrimitive.List
+              aria-label="프로젝트 선택"
+              className="flex flex-wrap items-center gap-5 sm:gap-6"
+            >
+              {STAGE_TABS.map((tab) => (
+                <TabsPrimitive.Trigger
                   key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => selectTab(tab.id)}
-                  className={
-                    isActive
-                      ? "cursor-pointer border-b-2 border-[var(--wb-accent)] pb-1 text-sm font-bold text-[var(--wb-ink)]"
-                      : "cursor-pointer border-b-2 border-transparent pb-1 text-sm text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)]"
-                  }
+                  value={tab.id}
+                  className="cursor-pointer border-b-2 border-transparent pb-1 text-sm text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)] data-[state=active]:border-[var(--wb-accent)] data-[state=active]:font-bold data-[state=active]:text-[var(--wb-ink)]"
                 >
                   {tab.label}
-                </button>
-              );
-            })}
-          </nav>
+                </TabsPrimitive.Trigger>
+              ))}
+            </TabsPrimitive.List>
 
-          <span className="text-xs text-[var(--wb-muted)]">
-            {activeMeta.meta}
-          </span>
-        </div>
-      </div>
-
-      <div className="mx-auto w-full max-w-[1040px] px-5 py-7 sm:px-6 sm:py-9">
-        {activeTab === "heatmap" && <HeatmapDemo />}
-        {activeTab === "a11y" && <A11yReviewDemo />}
-      </div>
-
-      <div className="border-t border-[var(--wb-hairline)]">
-        <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-5 py-3 text-xs text-[var(--wb-muted)] sm:px-6">
-          <a
-            href="mailto:tjdus3431@daum.net"
-            className="transition-colors hover:text-[var(--wb-ink)]"
-          >
-            tjdus3431@daum.net
-          </a>
-
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                const prevIdx =
-                  (currentIdx - 1 + STAGE_TABS.length) % STAGE_TABS.length;
-                selectTab(STAGE_TABS[prevIdx].id);
-              }}
-              className="cursor-pointer border-b border-transparent pb-0.5 text-[var(--wb-ink)] transition-colors hover:border-[var(--wb-accent)]"
-            >
-              이전
-            </button>
-            <span className="font-mono">
-              {currentIdx + 1} / {STAGE_TABS.length}
+            <span className="text-xs text-[var(--wb-muted)]">
+              {activeMeta.meta}
             </span>
-            <button
-              type="button"
-              onClick={() => {
-                const nextIdx = (currentIdx + 1) % STAGE_TABS.length;
-                selectTab(STAGE_TABS[nextIdx].id);
-              }}
-              className="cursor-pointer border-b border-transparent pb-0.5 text-[var(--wb-ink)] transition-colors hover:border-[var(--wb-accent)]"
-            >
-              다음
-            </button>
           </div>
         </div>
-      </div>
+
+        <div className="mx-auto w-full max-w-[1040px] px-5 py-7 sm:px-6 sm:py-9">
+          <TabsPrimitive.Content value="heatmap">
+            <HeatmapDemo />
+          </TabsPrimitive.Content>
+          <TabsPrimitive.Content value="a11y">
+            <A11yReviewDemo />
+          </TabsPrimitive.Content>
+
+          {/* 지금 열려 있지 않은 프로젝트는 한 줄로 접어 두고, 누르면 그 데모로 전환·스크롤한다 */}
+          <div className="mt-10">
+            {STAGE_TABS.filter((tab) => tab.id !== activeTab).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => goToStageDemo(`#demo-${tab.id}`)}
+                aria-label={`${tab.label} 프로젝트 열기`}
+                className="group flex w-full cursor-pointer items-center justify-between gap-4 border-t border-[var(--wb-hairline)] py-5 text-left"
+              >
+                <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6">
+                  <span className="text-base font-bold tracking-tight text-[var(--wb-muted)] transition-colors group-hover:text-[var(--wb-ink)]">
+                    {tab.label}
+                  </span>
+                  <span className="text-xs text-[var(--wb-muted)]">
+                    {tab.meta}
+                  </span>
+                </span>
+                <Plus
+                  className="size-4 shrink-0 text-[var(--wb-muted)] transition-colors group-hover:text-[var(--wb-ink)]"
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+      </TabsPrimitive.Root>
     </section>
   );
 }

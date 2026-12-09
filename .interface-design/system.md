@@ -9,20 +9,21 @@
 
 ## Token Hierarchy (`src/app/globals.css`)
 - **Surfaces**:
-  - `--wb-canvas`: `#fafafa` (light) / `#121212` (dark)
-  - `--wb-panel`: `#ffffff` (light) / `#1a1a1a` (dark)
-  - `--wb-elevated`: `#f1f1ef` (light) / `#0c0c0c` (dark)
-- **Borders**: `--wb-hairline` (`#e2e2de` light / `rgba(244, 244, 242, 0.12)` dark)
+  - `--wb-canvas`: `#ffffff` (light) / `#0f1116` (dark)
+  - `--wb-panel`: `#ffffff` (light) / `#161922` (dark)
+  - `--wb-elevated`: `#f3f5fa` (light) / `#0a0c10` (dark)
+- **Borders**: `--wb-hairline` (`#e1e4ec` light / `rgba(226, 230, 240, 0.12)` dark) — cool neutrals; no warm/olive greys (they read as muddy).
 - **Text**:
-  - `--wb-ink`: `#111111` (light) / `#f4f4f2` (dark) — body uses `85%` (`problem`/`solution`) and `92%` (`result`) opacity for high legibility.
-  - `--wb-muted`: `#5a5a57` (light) / `#949490` (dark) — strictly for metadata labels, captions, and secondary indexes (`02`).
+  - `--wb-ink`: `#15171c` (light) / `#eef0f5` (dark) — body uses `85%` (`problem`/`solution`) and `92%` (`result`) opacity for high legibility.
+  - `--wb-muted`: `#5b6170` (light) / `#9aa1b2` (dark) — strictly for metadata labels, captions, and secondary indexes (`02`).
 - **Semantic Accents**:
-  - `--wb-accent`: `#c81e1e` (light) / `#f06449` (dark) — primary terracotta accent, index `01`, and problem metric underline.
+  - `--wb-accent`: `#2340e8` (light) / `#8c9cff` (dark) — cobalt "review pencil" accent (7:1 on panel), index `01`, and problem metric underline.
   - `--wb-pass`: `#15803d` (light) / `#6ec498` (dark) — verified metric indicator dot, index `03`, and result numbers.
+  - `--wb-fail`: `#c81e1e` (light) / `#f06449` (dark) — failures and heatmap heat colors only; never a UI accent.
   - `--wb-warn`: `#b45309` (light) / `#e8b960` (dark) — sample mockup source disclosure notice.
 
 ## Typography & Spacing
-- **Fonts**: `--font-sans` (`Pretendard Variable`, `Pretendard`, sans-serif) for Korean editorial body; `--font-mono` (`JetBrains Mono`, monospace with `font-variant-numeric: tabular-nums`) for indexes (`01`–`03`), ratios, and quantitative metrics.
+- **Fonts**: `--font-sans` (`IBM Plex Sans KR` via `next/font/google`, `--font-plex-kr`) for Korean editorial body; `--font-mono` (`IBM Plex Mono` via `next/font/google`, `--font-plex-mono` with `font-variant-numeric: tabular-nums`) for indexes (`01`–`03`), ratios, and quantitative metrics.
 - **Spacing Base Unit**: `4px` (`space-y-2` `8px` list items, `mt-2.5` `10px` header-to-list, `pt-4`/`space-y-4` `16px` modal section rhythm, `py-5` `20px` + `px-6`/`pr-6`/`pl-6` `24px` 3-column case study grid).
 
 ## Reusable Patterns
@@ -39,5 +40,7 @@
      - `problem`: `font-mono font-semibold text-[var(--wb-ink)] underline decoration-[var(--wb-accent)]/55 decoration-1 underline-offset-[3px]`
      - `solution`: `font-mono font-semibold text-[var(--wb-ink)]`
      - `result`: `font-mono font-semibold text-[var(--wb-pass)]`
-4. **Screen Origin Disclosure (`ProjectDetailModal`, `CareerArchive`)**
-   - Distinguishes `public-service` (`실서비스 화면`), `local-app` (`로컬 실행 화면`), and `virtual-mock` (`직접 제작한 UI 샘플` / `제작 샘플` thumbnail tag shown on mixed-source projects) without altering real UI screenshot fidelity.
+4. **Chronological Archive List (`CareerArchive`)**
+   - `<ol>` of hairline-separated rows (newest `period` first), not a card grid: `lg:grid-cols-[136px_240px_1fr]` = period/company · borderless-radius thumbnail button · title button + summary + `result`-tone highlights + stack + links. Filters use the same underline-tab style as the stage tabs.
+5. **Screen Origin Disclosure (`ProjectDetailModal`, `CareerArchive`)**
+   - Distinguishes `public-service` (`실서비스 화면`), `local-app` (`로컬 실행 화면`), and `virtual-mock` (`직접 제작한 UI 샘플` / `화면 N장 · 직접 제작 샘플` caption under the archive thumbnail) without altering real UI screenshot fidelity.
