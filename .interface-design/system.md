@@ -1,7 +1,7 @@
 # Design System — Interactive Workbench Portfolio
 
 ## Direction & Feel
-- **Editorial Technical Workbench**: Quiet, readable monochrome editorial layout paired with live interactive engineering demos. Hierarchy relies on crisp `1px` hairlines, tabular monospace metrics, and high-contrast ink rather than decorative card boxes, tinted alert panels, or highlighter background pills.
+- **Editorial Technical Workbench**: Quiet, readable monochrome editorial layout paired with live interactive engineering demos. Hierarchy relies on crisp `1px` hairlines, tabular monospace metrics, and high-contrast ink rather than decorative card boxes, tinted alert panels, or highlighter background pills. Single exception: tech stack chips (pattern 6) carry a faint brand tint so stacks scan at a glance.
 - **Avoid**: Traffic-light tinted boxes, thick (`3px`) decorative left accent borders, background `<mark>` metric pills that break parenthesis spacing, double dividers between adjacent hairline sections, or dimming primary problem/result prose in `--wb-muted`.
 
 ## Depth Strategy
@@ -41,6 +41,10 @@
      - `solution`: `font-mono font-semibold text-[var(--wb-ink)]`
      - `result`: `font-mono font-semibold text-[var(--wb-pass)]`
 4. **Chronological Archive List (`CareerArchive`)**
-   - `<ol>` of hairline-separated rows (newest `period` first), not a card grid: `lg:grid-cols-[136px_240px_1fr]` = period/company · borderless-radius thumbnail button · title button + summary + `result`-tone highlights + stack + links. Filters use the same underline-tab style as the stage tabs.
+   - `<ol>` of hairline-separated rows (newest `period` first), not a card grid: `lg:grid-cols-[136px_240px_1fr]` = period/company · borderless-radius thumbnail button · title button + summary + `result`-tone highlights + `TechStack` chips + links. Filters use the same underline-tab style as the stage tabs.
 5. **Screen Origin Disclosure (`ProjectDetailModal`, `CareerArchive`)**
    - Distinguishes `public-service` (`실서비스 화면`), `local-app` (`로컬 실행 화면`), and `virtual-mock` (`직접 제작한 UI 샘플` / `화면 N장 · 직접 제작 샘플` caption under the archive thumbnail) without altering real UI screenshot fidelity.
+6. **Tech Stack Chips (`TechStack`, `src/components/workbench/TechStack.tsx`)**
+   - Splits the record's `"A · B · C"` string into `Badge variant="outline"` chips: ink text (`--wb-ink`), `size-1.5` brand-color dot, `color-mix(in srgb, <brand> 45%, transparent)` border, and `10%` background.
+   - Brand colors come from simple-icons; a trailing version (`React 19`) is stripped for lookup. Techs whose brand color is black or missing (Next.js, Notion API, OpenAI API, WebSocket, Zustand, CKEditor, amCharts) fall back to `--wb-ink`.
+   - Spans only, so it is valid inside `<button>` rows. Used in `ProjectDetailModal`, `CareerArchive` rows, the `ProjectStage` header and collapsed rows, and the `WorkbenchHero` "주력" line.
