@@ -24,7 +24,7 @@
 
 ## Typography & Spacing
 - **Fonts**: `--font-sans` (`IBM Plex Sans KR` via `next/font/google`, `--font-plex-kr`) for Korean editorial body; `--font-mono` (`IBM Plex Mono` via `next/font/google`, `--font-plex-mono` with `font-variant-numeric: tabular-nums`) for indexes (`01`–`03`), ratios, and quantitative metrics.
-- **Spacing Base Unit**: `4px` (`space-y-2` `8px` list items, `mt-2.5` `10px` header-to-list, `pt-4`/`space-y-4` `16px` modal section rhythm, `py-5` `20px` + `px-6`/`pr-6`/`pl-6` `24px` 3-column case study grid).
+- **Spacing Base Unit**: `4px` (`space-y-2` `8px` list items, `mt-2.5` `10px` header-to-list, `pt-4`/`space-y-4` `16px` modal section rhythm, `py-5` `20px` stacked case study rows with `gap-x-6` `24px` title column and `gap-x-8` `32px` list columns).
 
 ## Reusable Patterns
 1. **2-Column Hairline KPI Ledger** (`ProjectDetailModal`)
@@ -33,7 +33,7 @@
 2. **Editorial Summary Block (`EditorialSummaryBlock`, `src/components/workbench/EditorialSummary.tsx`)**
    - Numbered header row (`01` `--wb-accent` / `02` `--wb-muted` / `03` `--wb-pass` in `11px` mono + `13px` bold `--wb-ink` title).
    - High-contrast bullet list (`space-y-2`, `13px`, `leading-[1.68]`) fed by `splitSummaryItems()` (`sentences` for problem/solution, parenthesis-aware `results` for comma-separated achievements).
-   - Used identically in stacked form inside `ProjectDetailModal` (`border-t pt-4 first:border-t-0 first:pt-0`) and 3-column `divide-x` grid inside `CaseStudyPanel` (`py-5 md:pr-6 / md:px-6 / md:pl-6`).
+   - Used identically in stacked form inside `ProjectDetailModal` (`border-t pt-4 first:border-t-0 first:pt-0`) and stacked `divide-y` rows inside `CaseStudyPanel` (`CASE_ROW_CLASS`: md+ `7rem` title column + list, lg+ list in `columns-2`).
 3. **Pure-Typography Metric Emphasis (`HighlightedMetricText`, `src/lib/text-format.ts`)**
    - Highlights only quantitative tokens (arrowed deltas, dimensions `24×24px`, ranges `1.1~2.9`, percentages, currency, unit-bound metrics) while excluding version strings (`React 19`, `MySQL 9.6`, `SHA-256`).
    - Renders inline `<span>` without background fill or horizontal padding so surrounding parentheses stay flush:

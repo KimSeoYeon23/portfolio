@@ -10,7 +10,6 @@ import {
   CaseStudyPanel,
   ProjectStageHeader,
 } from "@/components/workbench/CaseStudyPanel";
-import { CASE_STUDIES } from "@/lib/mock-data";
 import {
   INITIAL_PIPELINE_STEPS,
   useReviewStore,
@@ -125,7 +124,7 @@ export function A11yReviewDemo() {
   return (
     <div id="demo-a11y" className="flex flex-col gap-5 scroll-mt-24">
       <ProjectStageHeader title="Axium · AI 웹 접근성 검수 및 최종 검토" />
-      <CaseStudyPanel item={CASE_STUDIES.a11y} />
+      <CaseStudyPanel projectId="axium" />
 
       <section className="space-y-5 pt-4">
         <h3 className="text-sm font-bold tracking-tight text-[var(--wb-ink)]">

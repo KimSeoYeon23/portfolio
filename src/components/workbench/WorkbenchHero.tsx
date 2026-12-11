@@ -1,3 +1,5 @@
+import { TechStack } from "@/components/workbench/TechStack";
+
 export function WorkbenchHero() {
   return (
     <section
@@ -30,9 +32,7 @@ export function WorkbenchHero() {
 
           <div>
             <div className="text-xs text-[var(--wb-muted)]">주력</div>
-            <div className="mt-0.5 font-medium text-[var(--wb-ink)]">
-              React 19, TypeScript, Vue.js, Next.js
-            </div>
+            <TechStack stack="React 19 · TypeScript · Vue.js · Next.js" className="mt-1" />
           </div>
 
           <div>

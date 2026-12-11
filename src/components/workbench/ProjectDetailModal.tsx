@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EditorialSummaryBlock } from "@/components/workbench/EditorialSummary";
 import { ProjectScreenPreview } from "@/components/workbench/ProjectScreenPreview";
-import { goToStageDemo } from "@/components/workbench/ProjectStage";
+import { TechStack } from "@/components/workbench/TechStack";
 import {
   getScreenSourceMeta,
   type ArchiveProject,
@@ -61,14 +61,19 @@ function SourceOriginIcon({ sourceKind }: { sourceKind?: ScreenSourceKind }) {
   return <Layers className="size-3" aria-hidden="true" />;
 }
 
+// screensOnly: 무대에서 화면만 크게 볼 때. 글(요약·문제·해결·결과)은 무대에 이미 있어서 오른쪽 칸을 뺀다.
 export function ProjectDetailModal({
   project,
   onClose,
+  screensOnly = false,
+  initialScreenIndex = 0,
 }: {
   project: ArchiveProject;
   onClose: () => void;
+  screensOnly?: boolean;
+  initialScreenIndex?: number;
 }) {
-  const [activeScreenIndex, setActiveScreenIndex] = useState(0);
+  const [activeScreenIndex, setActiveScreenIndex] = useState(initialScreenIndex);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
   const screenCount = project.screens.length;
@@ -81,13 +86,7 @@ export function ProjectDetailModal({
     project.screens.some(
       (screen) => !getScreenSourceMeta(screen.sourceKind).isSample
     );
-  const hasActions = Boolean(
-    project.liveDemoAnchor || project.serviceUrl || project.githubUrl
-  );
-  const stackItems = project.stack
-    .split("·")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  const hasActions = Boolean(project.serviceUrl || project.githubUrl);
   const problemItems = splitSummaryItems(project.problem, "sentences");
   const solutionItems = splitSummaryItems(project.solution, "sentences");
   const resultItems = splitSummaryItems(project.result, "results");
@@ -140,13 +139,6 @@ export function ProjectDetailModal({
     setActiveScreenIndex((prev) => (prev + 1) % screenCount);
   }
 
-  function handleGoToLiveDemo() {
-    const anchor = project.liveDemoAnchor;
-    if (!anchor) return;
-    onClose();
-    goToStageDemo(anchor);
-  }
-
   return (
     <div
       onClick={(event) => {
@@ -163,7 +155,7 @@ export function ProjectDetailModal({
         aria-labelledby="project-modal-title"
         tabIndex={-1}
         style={{ outline: "none" }}
-        className="flex max-h-[90dvh] w-full max-w-[1140px] flex-col overflow-hidden rounded-lg border border-[var(--wb-hairline)] bg-[var(--wb-panel)] text-[var(--wb-ink)] shadow-2xl lg:max-h-[min(90dvh,820px)]"
+        className={`flex max-h-[90dvh] w-full ${screensOnly ? "max-w-[880px]" : "max-w-[1140px]"} flex-col overflow-hidden rounded-lg border border-[var(--wb-hairline)] bg-[var(--wb-panel)] text-[var(--wb-ink)] shadow-2xl lg:max-h-[min(90dvh,820px)]`}
       >
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--wb-hairline)] bg-[var(--wb-panel)] px-5 py-3.5 sm:px-6">
           <div className="min-w-0 space-y-1">
@@ -195,7 +187,13 @@ export function ProjectDetailModal({
           </div>
         </div>
 
-        <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1.28fr)_minmax(360px,1fr)] lg:overflow-hidden">
+        <div
+          className={
+            screensOnly
+              ? "grid min-h-0 flex-1 overflow-y-auto"
+              : "grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1.28fr)_minmax(360px,1fr)] lg:overflow-hidden"
+          }
+        >
           <div className="flex flex-col justify-between gap-2.5 bg-[var(--wb-canvas)] p-4 sm:p-5 lg:min-h-0 lg:overflow-y-auto">
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -314,102 +312,89 @@ export function ProjectDetailModal({
             )}
           </div>
 
-          <aside className="flex flex-col border-t border-[var(--wb-hairline)] bg-[var(--wb-panel)] lg:min-h-0 lg:border-t-0 lg:border-l">
-            <div className="flex-1 space-y-4 p-5 sm:p-6 lg:overflow-y-auto">
-              <p className="text-sm leading-relaxed text-[var(--wb-ink)]/90">
-                {project.summary}
-              </p>
+          {!screensOnly && (
+            <aside className="flex flex-col border-t border-[var(--wb-hairline)] bg-[var(--wb-panel)] lg:min-h-0 lg:border-t-0 lg:border-l">
+              <div className="flex-1 space-y-4 p-5 sm:p-6 lg:overflow-y-auto">
+                <p className="text-sm leading-relaxed text-[var(--wb-ink)]/90">
+                  {project.summary}
+                </p>
 
-              <div className="grid grid-cols-2 divide-x divide-[var(--wb-hairline)] border-y border-[var(--wb-hairline)]">
-                {project.highlights.map((highlight, idx) => (
-                  <div
-                    key={highlight}
-                    className={idx === 0 ? "py-3 pr-4" : "py-3 pl-4"}
-                  >
-                    <div className="flex items-center gap-1.5 text-xs text-[var(--wb-muted)]">
-                      <span
-                        className="size-1.5 shrink-0 rounded-full bg-[var(--wb-pass)]"
-                        aria-hidden="true"
-                      />
-                      <span>핵심 성과 {String(idx + 1).padStart(2, "0")}</span>
+                <div className="grid grid-cols-2 divide-x divide-[var(--wb-hairline)] border-y border-[var(--wb-hairline)]">
+                  {project.highlights.map((highlight, idx) => (
+                    <div
+                      key={highlight}
+                      className={idx === 0 ? "py-3 pr-4" : "py-3 pl-4"}
+                    >
+                      <div className="flex items-center gap-1.5 text-xs text-[var(--wb-muted)]">
+                        <span
+                          className="size-1.5 shrink-0 rounded-full bg-[var(--wb-pass)]"
+                          aria-hidden="true"
+                        />
+                        <span>핵심 성과 {String(idx + 1).padStart(2, "0")}</span>
+                      </div>
+                      <div className="mt-1 font-mono text-sm font-bold tracking-tight text-[var(--wb-ink)] sm:text-base">
+                        {highlight}
+                      </div>
                     </div>
-                    <div className="mt-1 font-mono text-sm font-bold tracking-tight text-[var(--wb-ink)] sm:text-base">
-                      {highlight}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-4">
-                <EditorialSummaryBlock
-                  tone="problem"
-                  items={problemItems}
-                  className="border-t border-[var(--wb-hairline)] pt-4 first:border-t-0 first:pt-0"
-                />
-                <EditorialSummaryBlock
-                  tone="solution"
-                  items={solutionItems}
-                  className="border-t border-[var(--wb-hairline)] pt-4 first:border-t-0 first:pt-0"
-                />
-                <EditorialSummaryBlock
-                  tone="result"
-                  items={resultItems}
-                  className="border-t border-[var(--wb-hairline)] pt-4 first:border-t-0 first:pt-0"
-                />
-              </div>
-
-              <div className="space-y-2 border-t border-[var(--wb-hairline)] pt-4">
-                <div className="font-mono text-xs font-semibold text-[var(--wb-muted)]">
-                  기술 스택
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {stackItems.map((tech) => (
-                    <Badge key={tech} variant="outline">
-                      {tech}
-                    </Badge>
                   ))}
                 </div>
-              </div>
-            </div>
 
-            {hasActions && (
-              <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--wb-hairline)] bg-[var(--wb-panel)] px-5 py-3.5 sm:px-6">
-                {project.liveDemoAnchor && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handleGoToLiveDemo}
-                  >
-                    상단 라이브 데모에서 직접 조작 →
-                  </Button>
-                )}
-                {project.serviceUrl && (
-                  <Button asChild size="sm" variant="outline">
-                    <a
-                      href={project.serviceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <span>공식 서비스 보기</span>
-                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                    </a>
-                  </Button>
-                )}
-                {project.githubUrl && (
-                  <Button asChild size="sm" variant="outline">
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <span>GitHub 저장소</span>
-                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                    </a>
-                  </Button>
-                )}
+                <div className="space-y-4">
+                  <EditorialSummaryBlock
+                    tone="problem"
+                    items={problemItems}
+                    className="border-t border-[var(--wb-hairline)] pt-4 first:border-t-0 first:pt-0"
+                  />
+                  <EditorialSummaryBlock
+                    tone="solution"
+                    items={solutionItems}
+                    className="border-t border-[var(--wb-hairline)] pt-4 first:border-t-0 first:pt-0"
+                  />
+                  <EditorialSummaryBlock
+                    tone="result"
+                    items={resultItems}
+                    className="border-t border-[var(--wb-hairline)] pt-4 first:border-t-0 first:pt-0"
+                  />
+                </div>
+
+                <div className="space-y-2 border-t border-[var(--wb-hairline)] pt-4">
+                  <div className="font-mono text-xs font-semibold text-[var(--wb-muted)]">
+                    기술 스택
+                  </div>
+                  <TechStack stack={project.stack} />
+                </div>
               </div>
-            )}
-          </aside>
+
+              {hasActions && (
+                <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--wb-hairline)] bg-[var(--wb-panel)] px-5 py-3.5 sm:px-6">
+                  {project.serviceUrl && (
+                    <Button asChild size="sm" variant="outline">
+                      <a
+                        href={project.serviceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <span>공식 서비스 보기</span>
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </a>
+                    </Button>
+                  )}
+                  {project.githubUrl && (
+                    <Button asChild size="sm" variant="outline">
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <span>GitHub 저장소</span>
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              )}
+            </aside>
+          )}
         </div>
       </div>
     </div>

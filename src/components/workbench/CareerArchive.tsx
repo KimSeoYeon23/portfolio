@@ -6,6 +6,7 @@ import { HighlightedMetricText } from "@/components/workbench/EditorialSummary";
 import { ProjectDetailModal } from "@/components/workbench/ProjectDetailModal";
 import { ProjectScreenPreview } from "@/components/workbench/ProjectScreenPreview";
 import { goToStageDemo } from "@/components/workbench/ProjectStage";
+import { TechStack } from "@/components/workbench/TechStack";
 import {
   ARCHIVE_PROJECTS,
   PERSONAL_PROJECTS,
@@ -84,9 +85,7 @@ function ProjectRow({
           ))}
         </ul>
 
-        <p className="mt-3 text-xs leading-relaxed text-[var(--wb-muted)]">
-          {project.stack}
-        </p>
+        <TechStack stack={project.stack} className="mt-3" />
 
         {(project.liveDemoAnchor || project.serviceUrl || project.githubUrl) && (
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">

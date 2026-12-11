@@ -2,25 +2,109 @@
 
 import { useEffect, useState } from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { A11yReviewDemo } from "@/components/demos/A11yReviewDemo";
 import { HeatmapDemo } from "@/components/demos/HeatmapDemo";
+import { ProjectDetailModal } from "@/components/workbench/ProjectDetailModal";
+import { ProjectScreenPreview } from "@/components/workbench/ProjectScreenPreview";
+import { TechStack } from "@/components/workbench/TechStack";
+import {
+  getArchiveProject,
+  getScreenSourceMeta,
+  type ArchiveProjectId,
+} from "@/lib/mock-data";
 import { useWorkbenchStore } from "@/stores/workbench-store";
 
 type StageDemoId = "heatmap" | "a11y";
 
-const STAGE_TABS: Array<{ id: StageDemoId; label: string; meta: string }> = [
-  {
-    id: "heatmap",
-    label: "뷰저블 히트맵",
-    meta: "2024.06–현재 · Vue.js 2, Canvas API, Vuex, WebSocket, ECharts",
-  },
-  {
-    id: "a11y",
-    label: "Axium",
-    meta: "2026.09–현재 · React 19, TypeScript, FastAPI, MySQL/MariaDB, RabbitMQ",
-  },
-];
+// 탭 이름·기간·스택도 경력 목록과 같은 프로젝트 레코드에서 읽는다.
+const STAGE_TABS = (
+  [
+    { id: "heatmap", projectId: "heatmap" },
+    { id: "a11y", projectId: "axium" },
+  ] satisfies Array<{ id: StageDemoId; projectId: ArchiveProjectId }>
+).map((tab) => {
+  const project = getArchiveProject(tab.projectId);
+  return {
+    ...tab,
+    label: project.name.split(" · ")[0],
+    period: project.period,
+    stack: project.stack,
+  };
+});
+
+// 데모 아래 화면 썸네일. 누르면 화면만 크게 보는 모달을 연다 (출처 배지·설명은 모달이 그대로 보여 준다).
+function ProjectScreens({ projectId }: { projectId: ArchiveProjectId }) {
+  const project = getArchiveProject(projectId);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  return (
+    <section
+      aria-label={`${project.name} 화면`}
+      className="mt-10 border-t border-[var(--wb-hairline)] pt-6"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-sm font-bold text-[var(--wb-ink)]">
+          화면 {project.screens.length}장
+        </h3>
+        {project.serviceUrl && (
+          <a
+            href={project.serviceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="-my-1 inline-flex items-center gap-1 py-1 text-xs font-medium text-[var(--wb-muted)] transition-colors hover:text-[var(--wb-ink)] hover:underline"
+          >
+            <span>공식 서비스 보기</span>
+            <ArrowUpRight className="size-3" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+
+      <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {project.screens.map((screen, index) => {
+          const sourceMeta = getScreenSourceMeta(screen.sourceKind);
+          return (
+            <li key={screen.id}>
+              <button
+                type="button"
+                onClick={() => setOpenIndex(index)}
+                className="block w-full cursor-pointer overflow-hidden border border-[var(--wb-hairline)] bg-[var(--wb-panel)] text-left transition-colors hover:border-[var(--wb-accent)]"
+              >
+                <ProjectScreenPreview
+                  screenId={screen.id}
+                  title={screen.title}
+                  imageSrc={screen.imageSrc}
+                  imageFit={screen.imageFit}
+                  sizes="(max-width: 640px) 100vw, 330px"
+                />
+                <span className="flex items-center gap-1.5 border-t border-[var(--wb-hairline)] px-2.5 py-1.5 text-xs font-medium text-[var(--wb-ink)]">
+                  <span className="shrink-0 font-mono text-[var(--wb-muted)]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="truncate">{screen.title}</span>
+                  {sourceMeta.shortTag && (
+                    <span className="ml-auto shrink-0 text-[var(--wb-warn)]">
+                      {sourceMeta.shortTag}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {openIndex !== null && (
+        <ProjectDetailModal
+          project={project}
+          screensOnly
+          initialScreenIndex={openIndex}
+          onClose={() => setOpenIndex(null)}
+        />
+      )}
+    </section>
+  );
+}
 
 function resolveHashTab(hash: string): StageDemoId | null {
   if (hash === "#demo-heatmap") return "heatmap";
@@ -87,8 +171,9 @@ export function ProjectStage() {
               ))}
             </TabsPrimitive.List>
 
-            <span className="text-xs text-[var(--wb-muted)]">
-              {activeMeta.meta}
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[var(--wb-muted)]">
+              <span>{activeMeta.period}</span>
+              <TechStack stack={activeMeta.stack} />
             </span>
           </div>
         </div>
@@ -96,9 +181,11 @@ export function ProjectStage() {
         <div className="mx-auto w-full max-w-[1040px] px-5 py-7 sm:px-6 sm:py-9">
           <TabsPrimitive.Content value="heatmap">
             <HeatmapDemo />
+            <ProjectScreens projectId="heatmap" />
           </TabsPrimitive.Content>
           <TabsPrimitive.Content value="a11y">
             <A11yReviewDemo />
+            <ProjectScreens projectId="axium" />
           </TabsPrimitive.Content>
 
           {/* 지금 열려 있지 않은 프로젝트는 한 줄로 접어 두고, 누르면 그 데모로 전환·스크롤한다 */}
@@ -115,8 +202,9 @@ export function ProjectStage() {
                   <span className="text-base font-bold tracking-tight text-[var(--wb-muted)] transition-colors group-hover:text-[var(--wb-ink)]">
                     {tab.label}
                   </span>
-                  <span className="text-xs text-[var(--wb-muted)]">
-                    {tab.meta}
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[var(--wb-muted)]">
+                    <span>{tab.period}</span>
+                    <TechStack stack={tab.stack} />
                   </span>
                 </span>
                 <Plus

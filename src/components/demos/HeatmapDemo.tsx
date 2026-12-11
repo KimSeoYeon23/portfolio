@@ -19,7 +19,6 @@ import {
   type GroupableTarget,
   type SelectionRect,
 } from "@/lib/button-grouping";
-import { CASE_STUDIES } from "@/lib/mock-data";
 import { useWorkbenchStore } from "@/stores/workbench-store";
 
 type OverlayShape = {
@@ -784,7 +783,7 @@ export function HeatmapDemo() {
   return (
     <div id="demo-heatmap" className="flex flex-col gap-5 scroll-mt-24">
       <ProjectStageHeader title="뷰저블 히트맵 · 실시간 오버레이 & 드래그 버튼 그룹핑" />
-      <CaseStudyPanel item={CASE_STUDIES.heatmap} />
+      <CaseStudyPanel projectId="heatmap" />
 
       <section className="space-y-5 pt-4">
         <h3 className="text-sm font-bold tracking-tight text-[var(--wb-ink)]">

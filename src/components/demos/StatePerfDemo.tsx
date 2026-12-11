@@ -13,11 +13,7 @@ import {
 } from "@/components/workbench/CaseStudyPanel";
 import { computeDirtyPages, type DocumentPage } from "@/lib/dirty-tracker";
 import { buildEmailPreview, type EmailImageMode } from "@/lib/email-pipeline";
-import {
-  BUNDLE_METRICS,
-  CASE_STUDIES,
-  INITIAL_KNITLOG_PAGES,
-} from "@/lib/mock-data";
+import { BUNDLE_METRICS, INITIAL_KNITLOG_PAGES } from "@/lib/mock-data";
 import { useWorkbenchStore } from "@/stores/workbench-store";
 
 type VocStage = "received" | "drafting" | "sent";
@@ -221,7 +217,7 @@ export function StatePerfDemo() {
   return (
     <div id="demo-state-perf" className="flex flex-col gap-5 scroll-mt-24">
       <ProjectStageHeader title="니트로그 · 이메일 CID 변환 & PDF 저장 상태 추적" />
-      <CaseStudyPanel item={CASE_STUDIES.statePerf} />
+      <CaseStudyPanel projectId="knitlog" />
 
       <section className="space-y-5 pt-4">
         <h3 className="text-sm font-bold tracking-tight text-[var(--wb-ink)]">
