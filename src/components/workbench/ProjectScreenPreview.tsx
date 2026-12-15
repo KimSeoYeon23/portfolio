@@ -3,9 +3,9 @@ import Image from "next/image";
 import type { ProjectScreenId } from "@/lib/mock-data";
 
 export const ALL_SCREEN_IDS: readonly ProjectScreenId[] = [
-  "axium-review",
-  "axium-lock",
-  "axium-batch",
+  "a11y-review",
+  "a11y-lock",
+  "a11y-batch",
   "swas-summary",
   "swas-evidence",
   "swas-pdf",
@@ -190,7 +190,7 @@ function Pill({
   );
 }
 
-function renderAxiumReview() {
+function renderA11yReview() {
   const steps = ["1. 수집", "2. OCR", "3. 규칙 엔진", "4. AI 검토", "5. 검수 대기"];
   const rows = [
     { id: "#01", label: "버튼 24×24px 겹침", state: "보류", tone: "warn" as Tone, active: true },
@@ -200,7 +200,7 @@ function renderAxiumReview() {
   ];
 
   return (
-    <ScreenFrame url="axium.internal/audit/dom-order" badge="5-STAGE LIVE" tone="pass">
+    <ScreenFrame url="review.internal/audit/dom-order" badge="5-STAGE LIVE" tone="pass">
       <Panel x={16} y={46} w={608} h={48} />
       {steps.map((step, idx) => {
         const sx = 28 + idx * 120;
@@ -322,9 +322,9 @@ function renderAxiumReview() {
   );
 }
 
-function renderAxiumLock() {
+function renderA11yLock() {
   return (
-    <ScreenFrame url="axium.internal/review/hash-lock" badge="SHA-256 LOCKED" tone="accent">
+    <ScreenFrame url="review.internal/review/hash-lock" badge="SHA-256 LOCKED" tone="accent">
       <Panel x={16} y={46} w={608} h={46} />
       <text x="30" y="74" fill="var(--wb-ink)" fontSize="13" fontWeight="700" fontFamily="var(--font-sans)">
         최종 판정 SHA-256 정규화 잠금 및 후속 AI 재검수 이력 주입
@@ -337,7 +337,7 @@ function renderAxiumLock() {
       </text>
       <rect x="30" y="138" width="252" height="96" rx="3" fill="var(--wb-elevated)" stroke="var(--wb-hairline)" />
       <text x="42" y="160" fill="var(--wb-ink)" fontSize="11" fontFamily="var(--font-mono)">
-        {`{"itemId": "ax-104",`}
+        {`{"itemId": "a11y-104",`}
       </text>
       <text x="42" y="180" fill="var(--wb-ink)" fontSize="11" fontFamily="var(--font-mono)">
         {` "verdict": "approve",`}
@@ -390,7 +390,7 @@ function renderAxiumLock() {
   );
 }
 
-function renderAxiumBatch() {
+function renderA11yBatch() {
   const cards = [
     { name: "묶음 #1 · 내비게이션", tag: "원본 14장", tone: "pass" as Tone, status: "문맥 확보" },
     { name: "묶음 #2 · 장바구니 모달", tag: "겹침 보류", tone: "warn" as Tone, status: "24×24 검출" },
@@ -398,7 +398,7 @@ function renderAxiumBatch() {
   ];
 
   return (
-    <ScreenFrame url="axium.internal/batch/compare" badge="100 → 40 (-60%)" tone="pass">
+    <ScreenFrame url="review.internal/batch/compare" badge="100 → 40 (-60%)" tone="pass">
       <Panel x={16} y={46} w={608} h={56} />
       <text x="30" y="72" fill="var(--wb-ink)" fontSize="13" fontWeight="700" fontFamily="var(--font-sans)">
         20장 초과 묶음 비교 &amp; 문맥 부족 22 → 0건 해소
@@ -1547,7 +1547,7 @@ function renderWorklogNotion() {
       </text>
       {[
         { text: "✓ 포인터 이동 샘플링·클릭 2패스 보강", checked: true },
-        { text: "✓ Axium DOM 순서 뷰 단위 테스트", checked: true },
+        { text: "✓ 접근성 검수 DOM 순서 뷰 단위 테스트", checked: true },
         { text: "☐ 내부 리팩토링 메모 (보류)", checked: false },
       ].map((item, idx) => {
         const iy = 144 + idx * 54;
@@ -1630,9 +1630,9 @@ function renderWorklogResume() {
 }
 
 const SCREEN_RENDERERS: Record<ProjectScreenId, () => React.ReactNode> = {
-  "axium-review": renderAxiumReview,
-  "axium-lock": renderAxiumLock,
-  "axium-batch": renderAxiumBatch,
+  "a11y-review": renderA11yReview,
+  "a11y-lock": renderA11yLock,
+  "a11y-batch": renderA11yBatch,
   "swas-summary": renderSwasSummary,
   "swas-evidence": renderSwasEvidence,
   "swas-pdf": renderSwasPdf,

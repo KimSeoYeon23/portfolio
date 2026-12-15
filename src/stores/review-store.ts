@@ -46,7 +46,7 @@ export const INITIAL_PIPELINE_STEPS: PipelineStep[] = [
 
 export const INITIAL_REVIEW_ITEMS: A11yReviewItem[] = [
   {
-    id: "ax-101",
+    id: "a11y-101",
     elementOrder: 1,
     selector: "header > .promo-close-btn",
     tagLabel: "<button.promo-close-btn> · #12",
@@ -62,7 +62,7 @@ export const INITIAL_REVIEW_ITEMS: A11yReviewItem[] = [
     decision: null,
   },
   {
-    id: "ax-102",
+    id: "a11y-102",
     elementOrder: 2,
     selector: "main > .hero-banner > img.product-shot",
     tagLabel: "<img.product-shot> · #27",
@@ -78,7 +78,7 @@ export const INITIAL_REVIEW_ITEMS: A11yReviewItem[] = [
     decision: null,
   },
   {
-    id: "ax-103",
+    id: "a11y-103",
     elementOrder: 3,
     selector: "section.pricing > .plan-badge",
     tagLabel: "<span.plan-badge> · #41",
@@ -94,7 +94,7 @@ export const INITIAL_REVIEW_ITEMS: A11yReviewItem[] = [
     decision: null,
   },
   {
-    id: "ax-104",
+    id: "a11y-104",
     elementOrder: 4,
     selector: "footer > nav > a.more-link",
     tagLabel: "<a.more-link> · #64",

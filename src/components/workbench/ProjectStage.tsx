@@ -21,7 +21,7 @@ type StageDemoId = "heatmap" | "a11y";
 const STAGE_TABS = (
   [
     { id: "heatmap", projectId: "heatmap" },
-    { id: "a11y", projectId: "axium" },
+    { id: "a11y", projectId: "a11y-service" },
   ] satisfies Array<{ id: StageDemoId; projectId: ArchiveProjectId }>
 ).map((tab) => {
   const project = getArchiveProject(tab.projectId);
@@ -185,7 +185,7 @@ export function ProjectStage() {
           </TabsPrimitive.Content>
           <TabsPrimitive.Content value="a11y">
             <A11yReviewDemo />
-            <ProjectScreens projectId="axium" />
+            <ProjectScreens projectId="a11y-service" />
           </TabsPrimitive.Content>
 
           {/* 지금 열려 있지 않은 프로젝트는 한 줄로 접어 두고, 누르면 그 데모로 전환·스크롤한다 */}

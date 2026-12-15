@@ -6,7 +6,7 @@ export type CaseStudyMetric = {
 };
 
 export type ArchiveProjectId =
-  | "axium"
+  | "a11y-service"
   | "swas"
   | "knitlog"
   | "heatmap"
@@ -15,9 +15,9 @@ export type ArchiveProjectId =
   | "weekly-worklog";
 
 export type ProjectScreenId =
-  | "axium-review"
-  | "axium-lock"
-  | "axium-batch"
+  | "a11y-review"
+  | "a11y-lock"
+  | "a11y-batch"
   | "swas-summary"
   | "swas-evidence"
   | "swas-pdf"
@@ -157,10 +157,10 @@ export const BUNDLE_METRICS = [
 
 export const ARCHIVE_PROJECTS: ArchiveProject[] = [
   {
-    id: "axium",
+    id: "a11y-service",
     category: "company",
     companyLabel: "포그리트",
-    name: "Axium · AI 웹 접근성 검수 서비스",
+    name: "AI 웹 접근성 검수 서비스 (출시 전)",
     summary:
       "검수 진행 5단계 공개·사람 판정 잠금, AI 호출과 비용 절감, 대형 웹 페이지 동시 검수·확정 항목 AI 생략, 색상 좌표 자동 보정, DB 동시 처리 안정화를 맡은 AI 웹 접근성 검수 서비스",
     period: "2026.09 - 현재",
@@ -179,29 +179,29 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
       "웹 첨부 이미지 -60%(20장 기준 100→40장, 100장 기준 500→200장)·정보 부족 판정 실패 22→0건(검토 자료 719건), 이미지 AI 검수 호출 6→1회·보내는 이미지 89→4장·처리 시간 232.47→52.18초, 위치 확인 이미지 95→74장(-22.1%), 가벼운 모델로 위치 확인 비용 $0.1575→$0.0174(-88.9%), 캐시 저장 끄기로 요금 기준 입력 토큰 133,443→106,292(약 -20%), 판정 보류 색상 2→0건 자동 해결(4.10:1·3.84:1로 확정, 추가 시간 +4.4초), 대형 페이지 웹 AI 검수 17.8→6.4분(묶음별 시간 합계 대비 -63.8%), 웹 입력 토큰 7,204,780→2,642,330(-63.3%)·보내는 데이터 23.59→8.16MB(-65.4%), 같은 입력 재실행 비교에서 AI 호출 120→48회·입력 토큰 6,533,826→2,438,693(-62.7%)·비용 $16.67→$6.38(-61.7%)·기존 판정과 99.7% 일치, AI 호출 전 준비 시간 82.3→13.2초(-83.9%), 호출 한도 초과로 실패한 묶음 6→0건·끝내지 못한 AI 판단 144→0건, 진행 중 새로고침마다 큰 입력·결과 파일(약 1.11MB·0.97MB)을 다시 읽던 일 제거, 겹침 검사 검출 9→1건(숨김 요소 오탐 8건 제거), MySQL 9.6(2,374건)·MariaDB 12.3(2,396건) 테스트 통과, 뮤테이션 점수 85.40%→98.64%(결과 저장 모듈 99.25%).",
     screens: [
       {
-        id: "axium-review",
+        id: "a11y-review",
         title: "요소별 접근성 · AI 판정 대조",
         caption:
           "규칙 판단(SWAS)·AI 2차 판정·검사 근거와 대상 영역 크롭을 한 화면에서 대조하고 결과를 잠그는 검수 화면",
-        imageSrc: "/screens/axium-elements.webp",
+        imageSrc: "/screens/a11y-elements.webp",
         imageFit: "cover",
         sourceKind: "local-app",
       },
       {
-        id: "axium-lock",
+        id: "a11y-lock",
         title: "페이지 구조 검수 · 요소 순서별 뷰",
         caption:
           "수집된 DOM 요소 순서별·규칙별 뷰 전환과 문서 기본 언어 등 13개 규칙·168개 결과를 확인하는 화면",
-        imageSrc: "/screens/axium-structure.webp",
+        imageSrc: "/screens/a11y-structure.webp",
         imageFit: "cover",
         sourceKind: "local-app",
       },
       {
-        id: "axium-batch",
+        id: "a11y-batch",
         title: "이미지(최대 20장) · URL 검수 등록",
         caption:
           "이미지 다중 업로드(한 장 20MB·최대 20장) 및 URL·엑셀 일괄 등록과 실행 상태 필터링 화면",
-        imageSrc: "/screens/axium-register.webp",
+        imageSrc: "/screens/a11y-register.webp",
         imageFit: "cover",
         sourceKind: "local-app",
       },
