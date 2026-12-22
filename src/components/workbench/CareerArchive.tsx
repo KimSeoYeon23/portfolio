@@ -49,7 +49,6 @@ function ProjectRow({
           className="block w-full cursor-pointer overflow-hidden border border-[var(--wb-hairline)] bg-[var(--wb-elevated)] transition-colors hover:border-[var(--wb-accent)]"
         >
           <ProjectScreenPreview
-            screenId={leadScreen.id}
             title={leadScreen.title}
             imageSrc={leadScreen.imageSrc}
             imageFit={leadScreen.imageFit}

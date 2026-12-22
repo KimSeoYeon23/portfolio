@@ -239,7 +239,6 @@ export function ProjectDetailModal({
 
               <div className="overflow-hidden rounded-md border border-[var(--wb-hairline)] bg-[var(--wb-elevated)] shadow-xs">
                 <ProjectScreenPreview
-                  screenId={activeScreen.id}
                   title={activeScreen.title}
                   imageSrc={activeScreen.imageSrc}
                   imageFit={activeScreen.imageFit}
@@ -292,7 +291,6 @@ export function ProjectDetailModal({
                           </span>
                         )}
                         <ProjectScreenPreview
-                          screenId={screen.id}
                           title={screen.title}
                           imageSrc={screen.imageSrc}
                           imageFit={screen.imageFit}

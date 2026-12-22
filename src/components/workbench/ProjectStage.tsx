@@ -13,7 +13,6 @@ import {
   getScreenSourceMeta,
   type ArchiveProjectId,
 } from "@/lib/mock-data";
-import { useWorkbenchStore } from "@/stores/workbench-store";
 
 type StageDemoId = "heatmap" | "a11y";
 
@@ -71,7 +70,6 @@ function ProjectScreens({ projectId }: { projectId: ArchiveProjectId }) {
                 className="block w-full cursor-pointer overflow-hidden border border-[var(--wb-hairline)] bg-[var(--wb-panel)] text-left transition-colors hover:border-[var(--wb-accent)]"
               >
                 <ProjectScreenPreview
-                  screenId={screen.id}
                   title={screen.title}
                   imageSrc={screen.imageSrc}
                   imageFit={screen.imageFit}
@@ -122,12 +120,10 @@ export function goToStageDemo(anchor: string) {
 }
 
 export function ProjectStage() {
-  const setActiveDemo = useWorkbenchStore((state) => state.setActiveDemo);
   const [activeTab, setActiveTab] = useState<StageDemoId>("heatmap");
 
   function selectTab(next: StageDemoId) {
     setActiveTab(next);
-    setActiveDemo(next);
   }
 
   useEffect(() => {
@@ -135,14 +131,13 @@ export function ProjectStage() {
       const matched = resolveHashTab(window.location.hash);
       if (matched) {
         setActiveTab(matched);
-        setActiveDemo(matched);
       }
     }
 
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
     return () => window.removeEventListener("hashchange", syncFromHash);
-  }, [setActiveDemo]);
+  }, []);
 
   const activeMeta =
     STAGE_TABS.find((tab) => tab.id === activeTab) ?? STAGE_TABS[0];

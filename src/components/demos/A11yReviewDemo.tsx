@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CheckCircle2, Lock, Play, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,6 @@ import {
   useReviewStore,
   type DecisionVerdict,
 } from "@/stores/review-store";
-import { useWorkbenchStore } from "@/stores/workbench-store";
 
 const VERDICT_LABELS: Record<DecisionVerdict, string> = {
   approve: "승인",
@@ -24,17 +23,11 @@ const VERDICT_LABELS: Record<DecisionVerdict, string> = {
 };
 
 export function A11yReviewDemo() {
-  const setActiveDemo = useWorkbenchStore((state) => state.setActiveDemo);
-  const updateA11yTelemetry = useWorkbenchStore(
-    (state) => state.updateA11yTelemetry
-  );
-
   const viewMode = useReviewStore((state) => state.viewMode);
   const selectedId = useReviewStore((state) => state.selectedId);
   const pipelineSteps = useReviewStore((state) => state.pipelineSteps);
   const isPipelineRunning = useReviewStore((state) => state.isPipelineRunning);
   const items = useReviewStore((state) => state.items);
-  const reReviewCount = useReviewStore((state) => state.reReviewCount);
   const setViewMode = useReviewStore((state) => state.setViewMode);
   const selectItem = useReviewStore((state) => state.selectItem);
   const submitDecision = useReviewStore((state) => state.submitDecision);
@@ -64,26 +57,8 @@ export function A11yReviewDemo() {
     (step) => step.status === "done"
   ).length;
 
-  useEffect(() => {
-    updateA11yTelemetry({
-      completedSteps,
-      totalSteps: pipelineSteps.length,
-      lockedCount,
-      totalItems: items.length,
-      reReviewCount,
-    });
-  }, [
-    completedSteps,
-    items.length,
-    lockedCount,
-    pipelineSteps.length,
-    reReviewCount,
-    updateA11yTelemetry,
-  ]);
-
   async function handleRunPipeline() {
     if (isPipelineRunning) return;
-    setActiveDemo("a11y");
 
     const base = INITIAL_PIPELINE_STEPS.map((step) => ({
       ...step,
@@ -113,7 +88,6 @@ export function A11yReviewDemo() {
   async function handleLockDecision() {
     if (!selectedItem || isHashing) return;
     setIsHashing(true);
-    setActiveDemo("a11y");
     try {
       await submitDecision(selectedItem.id, verdict, note);
     } finally {

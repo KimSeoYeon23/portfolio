@@ -275,10 +275,6 @@ function drawOverlayShape(
 
 export function HeatmapDemo() {
   const theme = useWorkbenchStore((state) => state.theme);
-  const setActiveDemo = useWorkbenchStore((state) => state.setActiveDemo);
-  const updateHeatmapTelemetry = useWorkbenchStore(
-    (state) => state.updateHeatmapTelemetry
-  );
 
   const [subMode, setSubMode] = useState<HeatmapSubMode>("overlay");
   const [mode, setMode] = useState<"before" | "after">("after");
@@ -336,10 +332,6 @@ export function HeatmapDemo() {
     () => calculateGroupStats(selectedTargets, GROUPABLE_TARGETS, MOCK_TOTAL_PV),
     [selectedTargets]
   );
-
-  useEffect(() => {
-    updateHeatmapTelemetry({ groupCount: selectedIds.length });
-  }, [selectedIds.length, updateHeatmapTelemetry]);
 
   const redrawOverlay = useCallback(
     (nowMs: number = Date.now()) => {
@@ -485,13 +477,6 @@ export function HeatmapDemo() {
           totalEvents: totalEventsRef.current,
         });
 
-        updateHeatmapTelemetry({
-          mode,
-          fps: reportedFps,
-          frameMs,
-          eventsPerSec,
-        });
-
         stats.frameCounter = 0;
         stats.lastSample = now;
 
@@ -512,7 +497,6 @@ export function HeatmapDemo() {
       redrawOverlay,
       stopAnimationLoop,
       stressRunning,
-      updateHeatmapTelemetry,
     ]
   );
 
@@ -626,7 +610,6 @@ export function HeatmapDemo() {
   }
 
   function handleOverlayMove(e: React.PointerEvent<HTMLCanvasElement>) {
-    setActiveDemo("heatmap");
     const { x, y } = getOverlayCoords(e);
     const now = Date.now();
     const last = lastPointerMoveRef.current;
@@ -667,7 +650,6 @@ export function HeatmapDemo() {
 
   function handleOverlayClick(e: React.PointerEvent<HTMLCanvasElement>) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    setActiveDemo("heatmap");
     const { x, y } = getOverlayCoords(e);
     const now = Date.now();
     const hitTarget = GROUPABLE_TARGETS.find(
@@ -745,7 +727,6 @@ export function HeatmapDemo() {
     if ((e.target as HTMLElement).closest("[data-remove-coord='true']")) {
       return;
     }
-    setActiveDemo("heatmap");
     const origin = getGroupingCoords(e);
     dragOriginRef.current = origin;
     setDragBox({ left: origin.x, top: origin.y, width: 0, height: 0 });

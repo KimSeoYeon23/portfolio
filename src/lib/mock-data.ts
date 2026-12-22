@@ -1,5 +1,3 @@
-import type { DocumentPage } from "@/lib/dirty-tracker";
-
 export type CaseStudyMetric = {
   label: string;
   value: string;
@@ -7,7 +5,7 @@ export type CaseStudyMetric = {
 
 export type ArchiveProjectId =
   | "a11y-service"
-  | "swas"
+  | "ax"
   | "knitlog"
   | "heatmap"
   | "beusable-home"
@@ -18,9 +16,9 @@ export type ProjectScreenId =
   | "a11y-review"
   | "a11y-lock"
   | "a11y-batch"
-  | "swas-summary"
-  | "swas-evidence"
-  | "swas-pdf"
+  | "ax-summary"
+  | "ax-evidence"
+  | "ax-pdf"
   | "knitlog-pdf"
   | "knitlog-cid"
   | "knitlog-bundle"
@@ -85,7 +83,7 @@ export type ProjectScreenMeta = {
   id: ProjectScreenId;
   title: string;
   caption: string;
-  imageSrc?: string;
+  imageSrc: string;
   imageFit?: "cover" | "contain";
   sourceKind?: ScreenSourceKind;
 };
@@ -117,44 +115,6 @@ export const HERO_METRICS: CaseStudyMetric[] = [
   { label: "히트맵 ScriptDuration", value: "-17.1% 실측" },
 ];
 
-export const INITIAL_KNITLOG_PAGES: DocumentPage[] = [
-  {
-    id: "page-1",
-    pageNumber: 1,
-    title: "P1 · 문서 표지",
-    content:
-      "2026년 4분기 고객 VOC 분석 보고서입니다. 멀티 페이지 PDF 편집 후 변경된 페이지만 정확히 저장되는지 확인합니다.",
-  },
-  {
-    id: "page-2",
-    pageNumber: 2,
-    title: "P2 · 핵심 지표 요약",
-    content:
-      "월간 자동 응답률 84.2%, 평균 처리 시간 3분 12초로 전 분기 대비 응답 속도가 개선되었습니다.",
-  },
-  {
-    id: "page-3",
-    pageNumber: 3,
-    title: "P3 · 주요 개선 내역",
-    content:
-      "이메일 첨부 이미지 파이프라인을 S3/CID로 전환해 대용량 첨부 전송 오류를 해소했습니다.",
-  },
-  {
-    id: "page-4",
-    pageNumber: 4,
-    title: "P4 · 부록 및 참고 자료",
-    content:
-      "부록 표와 원본 로그 링크는 최종 PDF 내보내기 전에 검수자 승인을 거쳐 확정됩니다.",
-  },
-];
-
-export const BUNDLE_METRICS = [
-  { label: "초기 번들 크기", before: "632 KB", after: "264 KB", delta: "-58.2%", afterRatio: 41.8 },
-  { label: "메인 CSS 크기", before: "100%", after: "74%", delta: "-26.0%", afterRatio: 74.0 },
-  { label: "프로덕션 빌드 시간", before: "86.5 초", after: "28.6 초", delta: "-67.0%", afterRatio: 33.1 },
-  { label: "프로젝트 초기화", before: "162.2 초", after: "63.4 초", delta: "-61.0%", afterRatio: 39.1 },
-];
-
 export const ARCHIVE_PROJECTS: ArchiveProject[] = [
   {
     id: "a11y-service",
@@ -182,10 +142,10 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
         id: "a11y-review",
         title: "요소별 접근성 · AI 판정 대조",
         caption:
-          "규칙 판단(SWAS)·AI 2차 판정·검사 근거와 대상 영역 크롭을 한 화면에서 대조하고 결과를 잠그는 검수 화면",
+          "규칙 판단(AX)·AI 2차 판정·검사 근거와 대상 영역 크롭을 한 화면에서 대조하고 결과를 잠그는 검수 화면",
         imageSrc: "/screens/a11y-elements.webp",
         imageFit: "cover",
-        sourceKind: "local-app",
+        sourceKind: "virtual-mock",
       },
       {
         id: "a11y-lock",
@@ -194,7 +154,7 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
           "수집된 DOM 요소 순서별·규칙별 뷰 전환과 문서 기본 언어 등 13개 규칙·168개 결과를 확인하는 화면",
         imageSrc: "/screens/a11y-structure.webp",
         imageFit: "cover",
-        sourceKind: "local-app",
+        sourceKind: "virtual-mock",
       },
       {
         id: "a11y-batch",
@@ -203,16 +163,16 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
           "이미지 다중 업로드(한 장 20MB·최대 20장) 및 URL·엑셀 일괄 등록과 실행 상태 필터링 화면",
         imageSrc: "/screens/a11y-register.webp",
         imageFit: "cover",
-        sourceKind: "local-app",
+        sourceKind: "virtual-mock",
       },
     ],
     liveDemoAnchor: "#demo-a11y",
   },
   {
-    id: "swas",
+    id: "ax",
     category: "company",
     companyLabel: "포그리트",
-    name: "SWAS · 웹 접근성 검수 시스템",
+    name: "AX · 웹 접근성 검수 시스템",
     summary:
       "목록 조회 쿼리를 하나로 합쳐 응답을 줄이고, 공유 보고서의 증거 이미지와 PDF 발행이 빠지거나 중복되지 않게 다듬은 웹 접근성 검수 관리 시스템",
     period: "2026.06 - 현재",
@@ -226,29 +186,29 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
       "기본 목록 응답 80.85→55.48ms(-31.4%), 키워드 검색 52.02→27.98ms(-46.2%), 명도 대비 입력 1.1~2.9 범위 검증, 공유 보고서·문서·PDF·검수 큐 처리 안정화.",
     screens: [
       {
-        id: "swas-summary",
+        id: "ax-summary",
         title: "AX 대시보드 · Report Summary 목록",
         caption:
           "좌측 그룹 트리(G1~G3)·차수별 저장 보고서를 단일 COUNT(*) OVER() 쿼리(80.85→55.48ms)로 조회하는 대시보드 화면",
-        imageSrc: "/screens/swas-dashboard.webp",
+        imageSrc: "/screens/ax-dashboard.webp",
         imageFit: "cover",
         sourceKind: "virtual-mock",
       },
       {
-        id: "swas-evidence",
+        id: "ax-evidence",
         title: "공유 보고서 · OTP 증거 썸네일 & 명도 대비",
         caption:
           "전체 캡처 fallback을 제거하고 OTP 인증 기반 개별 크롭 증거와 WCAG 명도 대비를 대조하는 공유 보고서 화면",
-        imageSrc: "/screens/swas-shared-evidence.webp",
+        imageSrc: "/screens/ax-shared-evidence.webp",
         imageFit: "cover",
         sourceKind: "virtual-mock",
       },
       {
-        id: "swas-pdf",
+        id: "ax-pdf",
         title: "진단 보고서 문서 & 비동기 PDF 발행",
         caption:
           "WCAG 2.2 카테고리별 Pass/Error 요약과 중복 발행을 차단하는 비동기 PDF 다운로드 문서 화면",
-        imageSrc: "/screens/swas-pdf-document.webp",
+        imageSrc: "/screens/ax-pdf-document.webp",
         imageFit: "cover",
         sourceKind: "virtual-mock",
       },
@@ -264,11 +224,6 @@ export const ARCHIVE_PROJECTS: ArchiveProject[] = [
     period: "2024.12 - 현재",
     stack: "Vue.js 3 · PNPM · CKEditor · TanStack Query · Vite",
     highlights: ["초기 번들 -58.2%", "빌드 86.5→28.6초"],
-    metrics: [
-      { label: "초기 번들", value: "-58.2%" },
-      { label: "빌드 시간", value: "-67%" },
-      { label: "초기화 시간", value: "-61%" },
-    ],
     problem:
       "CKEditor·ECharts 같은 큰 라이브러리가 첫 화면 번들에 함께 들어가 첫 로딩(632KB)과 빌드(86.5초)가 무거웠습니다. 이메일 이미지를 Base64로 넣어 토큰을 많이 쓰고 메일에서 이미지가 깨졌으며(엑박), 20MB 첨부 전송도 불안정했습니다. 여러 페이지 PDF를 저장할 때 저장 버튼이 제대로 동작하지 않았습니다.",
     solution:
